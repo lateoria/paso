@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paso</title>
+<meta name="theme-color" content="#eef0f6">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Paso">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}@font-face{font-family:"Permanent Marker";font-weight:400;font-display:swap;src:url(fonts/marker.woff2) format("woff2")}</style>
+<style>
+:root{
+/* Para un chaval de 16: se entrena, no se trata. Azul es tu jugada; naranja, la voz de la alarma, y es lo único que grita.
+   Tipo: Archivo estrecha y gruesa en titulares, Archivo normal para leer; rotulador solo en la alarma y en el nombre.
+   Layout: una columna, el titular arriba y la acción principal siempre abajo, donde llega el pulgar. */
+color-scheme:light;
+--page:#eef0f6;--card:#ffffff;--ink:#14151c;--mute:#5b6070;--line:#d9dde8;
+--you:#2f4bff;--you-deep:#1c31cf;--you-ink:#2440f0;--you-soft:#e1e6ff;--on-you:#ffffff;
+--alarm:#ff5a1f;--alarm-ink:#b53a06;--alarm-soft:#ffe4d8;--on-alarm:#1c0e06;
+--display:"Archivo","Arial Narrow",system-ui,sans-serif;--body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--shout:"Permanent Marker","Marker Felt",cursive;
+--bg:var(--page);--spray:var(--alarm);--blue:var(--you);--onBlue:var(--on-you);--onSpray:var(--on-alarm);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--page:#0c0d13;--card:#191b26;--ink:#f1f2f7;--mute:#a0a6b6;--line:#2b2e3d;
+--you:#3d55ff;--you-deep:#2537bd;--you-ink:#a5b0ff;--you-soft:#1c2352;--on-you:#ffffff;
+--alarm:#ff6a33;--alarm-ink:#ff9a6e;--alarm-soft:#3b1d10;--on-alarm:#1c0e06}}
+:root[data-theme="dark"]{color-scheme:dark;
+--page:#0c0d13;--card:#191b26;--ink:#f1f2f7;--mute:#a0a6b6;--line:#2b2e3d;
+--you:#3d55ff;--you-deep:#2537bd;--you-ink:#a5b0ff;--you-soft:#1c2352;--on-you:#ffffff;
+--alarm:#ff6a33;--alarm-ink:#ff9a6e;--alarm-soft:#3b1d10;--on-alarm:#1c0e06}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.45 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+p{margin:0 0 12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* estructura */
+.app{max-width:480px;min-height:100%;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 20px 0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:12px;min-height:56px}
+#top:empty{display:none}
+.brand{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:auto;padding:0;border:0;background:none;color:inherit;font:400 23px var(--shout);cursor:pointer}
+.brand svg{width:27px;height:27px}
+.ib{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sp{flex:1}
+.ib.hm{display:flex;align-items:center;width:auto;gap:6px;padding:0 14px 0 12px;border-radius:22px;font:600 15px var(--body)}
+.ib.hm svg{width:20px;height:20px}
+.track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.track b{display:block;height:100%;border-radius:5px;background:var(--you);transition:width .4s cubic-bezier(.3,1.25,.5,1)}
+main{flex:1;display:flex;flex-direction:column;outline:none;padding-top:8px}
+main.f{animation:inF .22s ease-out}
+main.b{animation:inB .22s ease-out}
+@keyframes inF{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.root main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.dock{margin-top:auto;position:sticky;bottom:0;z-index:2;display:grid;gap:4px;padding:22px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--page) 76%,transparent)}
+.dock:empty{padding-top:8px;position:static}
+.dock.two{grid-template-columns:1fr 1fr;gap:10px}
+.dock.two .btn{padding-inline:8px;font-size:17px}
+.dock.stack{gap:10px}
+.root .dock{display:none}
+
+/* tipo */
+h1,.d{margin:0 0 12px;font:800 38px/1.02 var(--display);font-stretch:75%;letter-spacing:-.005em;text-wrap:balance}
+h2{margin:26px 0 10px;font:800 24px/1.05 var(--display);font-stretch:75%}
+.lede{margin:0 0 20px;color:var(--mute);font-size:18px;line-height:1.4}
+.small{font-size:15px;color:var(--mute)}
+.eyebrow{margin:0 0 6px;font:600 15px/1.2 var(--body);color:var(--mute)}
+.key{margin:0 0 8px;font:800 24px/1.1 var(--display);font-stretch:75%;text-wrap:balance}
+.sub{color:var(--mute)}
+.center{text-align:center;margin:0}
+.pic{margin:6px 0 18px;padding:0}
+.pic svg{display:block;width:100%;height:auto}
+.st circle{fill:var(--page);stroke:var(--ink);stroke-width:4}
+.st.on circle{fill:var(--ink)}
+.st{opacity:.25}
+.st.on{opacity:1}
+.t1{font:700 16px var(--body);fill:var(--ink)}
+.t2{font:500 13px var(--body);fill:var(--mute)}
+
+/* acciones */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;padding:12px 16px;border:0;border-radius:18px;background:var(--you);color:var(--on-you);font:700 18px/1.15 var(--body);text-align:center;box-shadow:0 4px 0 var(--you-deep);cursor:pointer;transition:transform .06s,box-shadow .06s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--you-deep)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.onyou{background:#fff;color:#1c31cf;box-shadow:0 4px 0 rgb(8 12 60/.32)}
+.btn.onyou:active{box-shadow:0 1px 0 rgb(8 12 60/.32)}
+.btn.eng{background:var(--alarm-soft);color:var(--alarm-ink);box-shadow:0 4px 0 rgb(255 90 31/.38)}
+.btn.eng:active{box-shadow:0 1px 0 rgb(255 90 31/.38)}
+.btn.sue{background:var(--you-soft);color:var(--you-ink);box-shadow:0 4px 0 rgb(61 85 255/.36)}
+.btn.sue:active{box-shadow:0 1px 0 rgb(61 85 255/.36)}
+.btn.sm{min-height:48px;font-size:16px;border-radius:15px}
+.link{min-height:44px;padding:0 8px;border:0;background:none;color:var(--mute);font:600 16px var(--body);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
+.dock .link{justify-self:center}
+:is(.btn,.link,.opt,.tile,.rcard,.rt-row,.ib,.brand,.chip,.seg button,.tabs button,input):focus-visible{outline:3px solid var(--you-ink);outline-offset:3px}
+.hero :is(.btn,.link):focus-visible{outline-color:#fff}
+.opts{display:grid;gap:10px;margin:4px 0 6px}
+.opt{display:block;width:100%;padding:17px 18px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font:600 17px/1.3 var(--body);text-align:left;box-shadow:0 3px 0 var(--line);cursor:pointer;transition:transform .06s,box-shadow .06s;-webkit-tap-highlight-color:transparent}
+.opt small{display:block;margin-top:3px;font-weight:400;font-size:15px;color:var(--mute)}
+.opt.dim{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
+.opt.you{background:var(--you-soft);color:var(--you-ink);box-shadow:none}
+.opt.you small{color:inherit;opacity:.8}
+button:is(.opt,.tile,.rcard):active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 14px 15px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:700 17px/1.15 var(--body);text-align:left;box-shadow:0 3px 0 var(--line);cursor:pointer;transition:transform .06s,box-shadow .06s;-webkit-tap-highlight-color:transparent}
+.tile>svg{flex:none;width:32px;height:32px}
+.pats{margin-top:14px}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+.tile small{display:block;margin-top:3px;font:400 14px/1.25 var(--body);color:var(--mute)}
+.rcard{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 0;padding:16px 16px 16px 18px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:700 18px/1.2 var(--body);text-align:left;box-shadow:0 3px 0 var(--line);cursor:pointer;transition:transform .06s,box-shadow .06s;-webkit-tap-highlight-color:transparent}
+.rcard>span{flex:1}
+.rcard small{display:block;margin-top:2px;font:400 15px/1.3 var(--body);color:var(--mute)}
+.rcard>svg{flex:none;width:36px;height:36px}
+.rcard>svg.go{width:20px;height:20px;color:var(--mute)}
+div.rcard{cursor:default;box-shadow:none;background:none;border:2px solid var(--line)}
+div.rcard>svg{width:28px;height:28px;color:var(--you-ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0;padding:4px;border-radius:16px;background:var(--line)}
+.seg button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 16px var(--body);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--card);font:600 16px var(--body);box-shadow:0 3px 0 var(--line);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--page);box-shadow:none}
+.own1{display:grid;gap:6px;margin:8px 0;font-size:15px;color:var(--mute)}
+.own1 input{min-height:52px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:17px}
+
+/* piezas */
+.hero{padding:22px 22px 10px;border-radius:28px;background:var(--you);color:var(--on-you)}
+.hero .lab{margin:0 0 8px;font:600 15px/1.2 var(--body);color:inherit;opacity:.85}
+.hero .plan{margin:0 0 14px;font:800 28px/1.06 var(--display);font-stretch:75%;text-wrap:balance}
+.hero .phr{margin:0 0 14px;font:600 16px/1.3 var(--body);opacity:.92}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,40px));justify-content:start;gap:10px;margin:2px 0 8px}
+.week i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2.5px solid rgb(255 255 255/.38);color:var(--you)}
+.week i.nx{border-color:#fff}
+.week i.on{background:#fff;border-color:#fff}
+.week i svg{width:62%;height:62%}
+.week i.new{animation:popin .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes popin{from{transform:scale(.3);opacity:.2}to{transform:none;opacity:1}}
+.wk{margin:0 0 14px;font:700 15px var(--body)}
+.cardw .week i{border-color:var(--line);color:var(--on-you)}
+.cardw .week i.nx{border-color:var(--you-ink)}
+.cardw .week i.on{background:var(--you);border-color:var(--you)}
+.hero .link{display:block;margin:4px auto 0;color:#fff;opacity:.85}
+.first{padding:22px;border-radius:28px;background:var(--card)}
+.first .d{font-size:34px}
+.first .prom{margin:0 0 20px}
+.first .link{display:block;margin:6px auto 0}
+.cardw{margin:12px 0 0;padding:18px;border-radius:22px;background:var(--card)}
+.cardw.you{background:var(--you-soft);color:var(--you-ink)}
+.cardw>:last-child{margin-bottom:0}
+.cardw .btn.ghost{background:var(--page)}
+.cardw .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.note{margin-top:22px}
+.lab{margin:0 0 6px;font:600 14px/1.2 var(--body);color:var(--mute)}
+.cardw.you .lab{color:inherit;opacity:.8}
+.cardw.you .link{margin:0 0 -8px -8px;color:inherit}
+.planb{margin:6px 0 16px;padding:18px;border-radius:22px;background:var(--you-soft);color:var(--you-ink);font:800 25px/1.08 var(--display);font-stretch:75%;text-wrap:balance}
+.stmt{margin:4px 0 16px;font:800 32px/1.05 var(--display);font-stretch:75%;text-wrap:balance}
+.ask{margin:0 0 10px;font:600 17px/1.3 var(--body);color:var(--mute)}
+.say{margin:0 0 10px;padding:18px;border-radius:22px;background:var(--you-soft);color:var(--you-ink);font:700 18px/1.3 var(--body)}
+
+/* texto que se lee de un vistazo */
+b{font-weight:700}
+.al{color:var(--alarm-ink)}
+.yo{color:var(--you-ink)}
+.lp{margin:0 0 12px;font-size:18px;line-height:1.42}
+.take{margin:18px 0 4px;padding:16px 18px 17px;border-radius:20px;background:var(--you-soft);color:var(--you-ink);font:800 24px/1.08 var(--display);font-stretch:75%;text-wrap:balance}
+.take span{display:block;margin-bottom:6px;font:600 13px/1.2 var(--body);font-stretch:100%;opacity:.85}
+.paths{display:grid;gap:10px}
+.paths p{display:flex;align-items:center;gap:14px;margin:0;padding:13px 16px;border-radius:18px;background:var(--card);font-size:15px;line-height:1.3;color:var(--mute)}
+.paths svg{flex:none;width:40px;height:40px}
+.paths b{display:block;font:800 22px/1.1 var(--display);font-stretch:75%;color:var(--alarm-ink)}
+.paths .s{background:var(--you-soft)}
+.paths .s b{color:var(--you-ink)}
+
+/* inicio: la etapa de hoy y la ruta */
+.hoy{padding:20px 20px 22px;border-radius:28px;background:var(--card)}
+.hoy .d{margin:0 0 6px;font-size:31px}
+.hoy .sub{margin:0 0 16px;font-size:17px}
+.hoy .link{display:block;margin:-6px auto -10px}
+.okline{display:flex;align-items:center;gap:6px;margin:0 0 8px;font:700 15px var(--body);color:var(--you-ink)}
+.okline svg{flex:none;width:20px;height:20px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 18px;font:600 13px var(--body);color:var(--ink)}
+.trio span{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 6px 5px 4px;border-radius:16px;background:var(--page);white-space:nowrap}
+.trio b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--page);font-size:11.5px}
+@media (max-width:350px){.trio{font-size:12.5px}.trio b{display:none}.trio span{padding:6px 4px}}
+.hero{margin-top:12px}
+.hero .what{margin:0 0 14px;font:600 17px/1.36 var(--body)}
+/* Presentación: tres pantallas a pantalla completa, cada una con su color */
+body{transition:background-color .3s}
+html.in-toc body{--page:var(--alarm-soft)}
+html.in-plan body{--page:var(--you)}
+.iart{position:relative;flex:1 1 0;min-height:150px;max-height:58vh;margin:0 -20px;display:grid;place-items:center;overflow:hidden;container-type:size}
+.tall .iart{flex:none;height:400px}
+.itxt h1{margin-bottom:10px;font-size:clamp(36px,11vw,46px)}
+.itxt .lede{margin:0;font-size:19px;color:var(--ink)}
+.a-toc{place-items:center start}
+.a-toc>svg{width:min(86vw,52vh);width:min(96cqw,118cqh);height:auto;margin-left:-13%;rotate:-7deg;transform-origin:20% 60%;animation:yell .5s .1s cubic-bezier(.3,1.6,.5,1) both}
+.a-toc b{position:absolute;left:50%;font:400 clamp(18px,5.8vw,30px)/1.02 var(--shout);color:var(--alarm-ink);white-space:nowrap;animation:popin .28s both}
+.a-toc .y1{top:8%;rotate:-8deg;animation-delay:.35s}
+.a-toc .y2{top:41%;left:55%;rotate:2deg;animation-delay:.55s}
+.a-toc .y3{left:46%;bottom:7%;rotate:6deg;animation-delay:.75s}
+.a-plan{--bg:var(--you);--mute:rgb(255 255 255/.85);grid-template-rows:auto auto;align-content:center;gap:16px}
+.shrink{display:flex;align-items:flex-end;justify-content:center;gap:2%}
+.shrink svg{height:auto;animation:popin .3s both}
+.shrink svg:nth-child(1){width:min(40vw,26vh);width:min(42cqw,62cqh)}
+.shrink svg:nth-child(2){width:min(27vw,18vh);width:min(29cqw,43cqh);animation-delay:.3s}
+.shrink svg:nth-child(3){width:min(17vw,12vh);width:min(19cqw,28cqh);animation-delay:.6s}
+.five{display:flex;justify-content:center;gap:10px}
+.five i{display:grid;place-items:center;width:clamp(28px,9vw,42px);aspect-ratio:1;border-radius:50%;background:#fff;color:#2f4bff;animation:popin .25s both}
+.five i:nth-child(1){animation-delay:.8s}.five i:nth-child(2){animation-delay:.9s}.five i:nth-child(3){animation-delay:1s}.five i:nth-child(4){animation-delay:1.1s}.five i:nth-child(5){animation-delay:1.2s}
+.five svg{width:58%;height:58%}
+@container (min-height:340px){
+.a-plan{display:block}
+.shrink{position:absolute;inset:3% 0 24% 0;display:block}
+.shrink svg{position:absolute}
+.shrink svg:nth-child(1){left:2%;top:0;width:min(56cqw,52cqh)}
+.shrink svg:nth-child(2){left:40%;top:36%;width:min(40cqw,36cqh)}
+.shrink svg:nth-child(3){left:68%;top:66%;width:min(26cqw,24cqh)}
+.five{position:absolute;left:0;right:0;bottom:6%}
+}
+.a-tuyo{grid-template-rows:auto auto;align-content:center;justify-items:center}
+.a-tuyo>svg{width:min(88vw,50vh);width:min(88cqw,128cqh);height:auto}
+.wm{justify-self:end;margin:-10px 9% 0 0;font:400 clamp(48px,17vw,72px)/.9 var(--shout);font-size:min(25cqw,27cqh);animation:popin .3s .25s both}
+html.in-plan main{color:#fff}
+html.in-plan .itxt .lede{color:rgb(255 255 255/.9)}
+html.in-plan .idots i{background:rgb(255 255 255/.35)}
+html.in-plan .idots i.on{background:#fff}
+html.in-plan .dock .btn{background:#fff;color:#1c31cf;box-shadow:0 4px 0 rgb(0 0 0/.28)}
+html.in-plan .dock .btn:active{box-shadow:0 1px 0 rgb(0 0 0/.28)}
+html.in-plan :is(.btn,.ib):focus-visible{outline-color:#fff}
+.iyes{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.iyes li{display:flex;gap:12px;align-items:flex-start;font:400 17px/1.3 var(--body)}
+.iyes li>svg{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--you);color:#fff;box-sizing:border-box}
+.iyes b{font-weight:800}
+.idots{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
+.idots i{width:8px;height:8px;border-radius:4px;background:var(--line)}
+.idots i.on{width:26px;background:var(--you)}
+span.brand{cursor:default}
+@keyframes yell{from{transform:scale(.82) rotate(-6deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.iart *{animation:none!important}body{transition:none}}
+.how3{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;counter-reset:h}
+.how3 li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:20px;background:var(--card)}
+.how3 li::before{counter-increment:h;content:counter(h);flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--you);color:var(--on-you);font:800 17px/1 var(--body)}
+.how3 b{display:block;font:700 17px/1.25 var(--body)}
+.how3 span{display:block;margin-top:2px;font:400 15px/1.35 var(--body);color:var(--mute)}
+.bars2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bars2{margin:0 0 12px}
+.bars2 .mt{margin:6px 0 0}
+.fb{min-height:3.5em;margin:12px 0 0;padding:11px 14px;border-radius:16px;font:500 16px/1.3 var(--body)}
+.fb b{font-weight:800}
+.fb.e{background:var(--alarm-soft);color:var(--alarm-ink)}
+.fb.s{background:var(--you-soft);color:var(--you-ink)}
+.fb.n{padding-inline:0;color:var(--mute);font-size:15px}
+.dock .ask{margin:0 0 -2px}
+@media (max-height:620px){#v .ra{display:none}#v .megbox{height:84px}#v .megbox svg{width:calc(34px + var(--k)*11px)}#v>.shout{margin-bottom:10px;padding-block:20px 18px}}
+h1.simh{margin-bottom:10px;font-size:clamp(23px,6.6vw,28px);line-height:1.12}
+.dock.two .btn:has(small){flex-direction:column;gap:2px;padding-block:9px 11px;font-size:16px;line-height:1.15}
+.dock.two .btn small{font:600 12.5px/1.2 var(--body);opacity:.85}
+.evorow{margin:12px 0 0}
+.esum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.esum div{padding:16px 16px 14px;border-radius:20px;background:var(--card)}
+.esum b{display:block;font:800 40px/1 var(--display);font-stretch:75%;color:var(--you-ink)}
+.esum span{display:block;margin-top:4px;font:600 14px/1.2 var(--body);color:var(--mute)}
+.elist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.elist li{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:20px;background:var(--card)}
+.elist .scn{flex:none;margin:0}
+.elist b{display:block;font:700 16.5px/1.2 var(--body)}
+.elist small{display:block;margin:2px 0 6px;font:500 14px/1.25 var(--body);color:var(--mute)}
+.edots{display:flex;gap:5px}
+.edots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.edots i.on{border-color:var(--you);background:var(--you)}
+.ewatch{margin-top:16px;padding:12px 14px;border-radius:16px;background:var(--you-soft);font:500 15px/1.35 var(--body)}
+.ewatch b{font-weight:800}
+.inst{text-align:left}
+.hero{position:relative}
+.tiles.big .tile>svg{width:92px;height:69px;margin:-2px 0 -2px -4px}
+.tiles.big .tile.wide>svg{width:60px;height:45px;margin:0}
+.tiles.dis .tile>svg{width:108px;height:auto;margin:-6px 0 -2px -8px}
+main .p-when .p-ic{width:68px;height:56px;border-radius:18px}
+main .p-when .p-ic svg{width:60px;height:45px}
+main .scn svg{width:64px;height:auto}
+.scn.wide{width:104px}
+.scn.wide svg{width:92px}
+.hic{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:70px;height:58px;border-radius:20px;background:var(--card)}
+.hic svg{width:60px;height:45px}
+.hero .plan{padding-right:76px}
+.tocbox{display:flex;align-items:center;gap:6px;min-height:92px;margin:2px 0 4px}
+.toc{flex:none;display:grid;place-items:center;width:112px}
+.toc svg{width:calc(46px + var(--k)*12px);height:auto;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.bub{position:relative;flex:1;margin:0;padding:12px 16px 13px;border-radius:20px;background:var(--card);font:700 17px/1.25 var(--body);color:var(--alarm-ink)}
+.bub::before{content:"";position:absolute;left:-7px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:3px;background:var(--card);transform:rotate(45deg)}
+.bub small{position:relative;display:block;margin-bottom:2px;font:600 12.5px/1.2 var(--body);color:var(--mute)}
+.ideas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.idea{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px 14px;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:700 16px/1.2 var(--body);text-align:left;box-shadow:0 3px 0 var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.idea:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.idea:focus-visible{outline:3px solid var(--you-ink);outline-offset:3px}
+.idea>svg{flex:none;width:80px;height:60px;margin-left:-4px}
+.idn{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--you);color:var(--on-you)}
+.idn svg{width:14px;height:14px}
+.lp.big{font-size:21px;line-height:1.34;font-weight:500}
+main .howb{margin:14px 0 0;padding:0;background:none;border-radius:0;color:var(--ink)}
+.plan3{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.plan3 li{position:relative;display:flex;gap:13px;align-items:flex-start;padding:14px 16px 15px 14px;border-radius:24px}
+.plan3 small{display:block;margin:2px 0 3px;font:800 13px/1.2 var(--body)}
+.plan3 p{margin:0;text-wrap:pretty}
+.p-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:17px;background:var(--card);color:var(--ink)}
+.p-ic svg{width:30px;height:30px}
+.p-when{background:var(--alarm-soft);color:var(--ink)}
+.p-when small{color:var(--alarm-ink)}
+.p-when p{font:600 16.5px/1.36 var(--body)}
+.p-do{background:var(--you);color:var(--on-you);box-shadow:0 5px 0 var(--you-deep)}
+.p-do small{opacity:.85}
+.p-do p{font:800 20px/1.22 var(--body)}
+.p-do .p-ic{background:#fff;color:var(--you)}
+.p-ok{background:var(--card)}
+.p-ok small{color:var(--you-ink)}
+.p-ok p{font:500 15.5px/1.4 var(--body);color:var(--ink)}
+.p-ok .p-ic{background:var(--you-soft);color:var(--you-ink)}
+.p-ok .p-ic svg{width:24px;height:24px}
+.plan3 li+li::before{content:"";position:absolute;top:-13px;left:33px;width:9px;height:9px;border-right:3.5px solid var(--mute);border-bottom:3.5px solid var(--mute);border-radius:1px;transform:rotate(45deg);opacity:.55}
+.why3{display:flex;gap:10px;align-items:center;margin:16px 0 0;font-size:15px;line-height:1.38;color:var(--mute)}
+.why3>span:first-child{flex:none;width:44px}
+.why3 svg{width:44px;height:auto}
+.why3 b{color:var(--ink)}
+.scn{display:grid;place-items:center;width:76px;height:76px;margin:0 0 14px;border-radius:26px;background:var(--card);color:var(--ink)}
+.scn svg{width:48px;height:48px}
+.quiet{position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:14px;min-height:calc(100dvh - 240px);padding:8px 4px;text-align:center}
+.quiet>*{position:relative;margin:0}
+.quiet .orb{position:absolute;z-index:-1;left:50%;top:50%;width:min(96vw,420px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--you-soft);animation:orb 7s ease-in-out infinite alternate}
+@keyframes orb{from{scale:.88}to{scale:1.05}}
+.q-lab{font:600 15px/1.2 var(--body);color:var(--mute)}
+.q-phr{max-width:15ch;font:800 36px/1.04 var(--display);font-stretch:75%;color:var(--you-ink);text-wrap:balance}
+.q-phr.sm{max-width:18ch;font-size:26px}
+.q-h{font-size:32px}
+.q-sub{max-width:28ch;font-size:16px;line-height:1.4;color:var(--mute)}
+.endok{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--you);color:var(--on-you);animation:popin .5s cubic-bezier(.3,1.5,.5,1)}
+.endok svg{width:34px;height:34px}
+@media (prefers-reduced-motion:reduce){.quiet .orb,.endok{animation:none}}
+.rstrip{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:14px 0 0;padding:12px 16px 12px 18px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:700 16px var(--body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rstrip:focus-visible{outline:3px solid var(--you-ink);outline-offset:3px}
+.rs-d{flex:1;display:flex;gap:5px;align-items:center;justify-content:center}
+.rs-d i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.rs-d i.on{background:var(--you)}
+.rs-d i.cur{background:var(--card);box-shadow:0 0 0 2.5px var(--you)}
+.rs-n{font:600 15px var(--body);color:var(--mute)}
+.rstrip .go{flex:none;width:18px;height:18px;color:var(--mute)}
+.hoy .btn+.link{margin-top:10px}
+.lvn{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--you);color:var(--on-you);font:800 20px var(--display);font-stretch:75%}
+.lvt{flex:1;display:grid;gap:1px;font:700 16px/1.2 var(--body)}
+.lvt small{font:600 12.5px/1.2 var(--body);color:var(--mute)}
+.lvb{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.lvb b{display:block;height:100%;border-radius:3px;background:var(--you)}
+.got{padding:7px 14px;border-radius:14px;background:var(--card);font:700 15px/1.2 var(--body);color:var(--ink)}
+.got.up{background:var(--you);color:var(--on-you)}
+h2 small{display:block;margin-top:2px;font:600 14px/1.2 var(--body);font-stretch:100%;color:var(--mute)}
+.zn{margin:26px 0 12px}
+.zn small{margin:0 0 2px}
+.gmap{display:grid;gap:10px}
+.nd{display:flex;align-items:center;gap:14px;margin-left:calc(var(--o)*clamp(22px,9vw,40px));padding:0;border:0;background:none;color:var(--mute);font:700 17px/1.2 var(--body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nd:focus-visible{outline:3px solid var(--you-ink);outline-offset:3px;border-radius:20px}
+.nd-c{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--card);box-shadow:0 5px 0 var(--line);color:var(--mute)}
+.nd-c svg{width:30px;height:30px}
+.nd-t small{display:block;margin-top:2px;font:400 14px/1.25 var(--body);color:var(--mute)}
+.nd.du .nd-c{border-radius:22px}
+.nd.done{color:var(--ink)}
+.nd.done .nd-c{background:var(--you);box-shadow:0 5px 0 var(--you-deep);color:var(--on-you)}
+.nd.cur{color:var(--ink)}
+.nd.cur .nd-c{color:var(--ink);box-shadow:0 5px 0 var(--line),0 0 0 4px var(--you)}
+.nd.cur .nd-t small{font-weight:700;color:var(--you-ink)}
+.nd:active .nd-c{transform:translateY(3px)}
+.mmap{display:grid;gap:8px}
+.mmap p{margin:0}
+.mm-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--card);font-size:15px;line-height:1.3;color:var(--mute)}
+.mm-top svg{flex:none;width:44px;height:36px}
+.mm-top b,.mmap .paths b{display:block;font:800 19px/1.1 var(--display);font-stretch:75%}
+.mm-top b{color:var(--ink)}
+.mm-mid{padding:2px 6px;font:600 14.5px/1.3 var(--body);color:var(--mute);text-align:center}
+.mm-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.mmap .paths{gap:8px}
+.mmap .paths p{padding:11px 12px;font-size:14px;border-radius:16px}
+.mmap .paths .e{background:var(--alarm-soft);color:var(--alarm-ink)}
+.mmap .paths .s{color:var(--you-ink)}
+.mmap .paths .end{display:block;font:700 14px/1.25 var(--body)}
+.mmap .lk,.tile.lk{border:2px dashed var(--line);background:none;box-shadow:none;color:var(--mute)}
+.mmap .lk{padding:12px;border-radius:16px;font:600 14px var(--body);text-align:center}
+.tile.lk{cursor:default}
+.tile .qm{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--line);font:800 18px var(--body);color:var(--mute)}
+.mt.du i.on{background:var(--alarm)}
+.how{display:grid;gap:11px;margin:0}
+.how div{display:grid;gap:2px}
+.how dt{font:700 13px/1.2 var(--body);color:var(--mute)}
+.how dd{margin:0;font:600 17px/1.36 var(--body);text-wrap:pretty}
+.how .ok{display:block;padding-top:11px;border-top:1.5px solid var(--line);font:500 15.5px/1.4 var(--body)}
+.how .ok dt,.how .ok dd{display:inline;font:inherit;color:inherit}
+.how .ok dt{font-weight:800}
+.howb{margin:14px 0 0;padding:18px;border-radius:22px;background:var(--you-soft);color:var(--you-ink)}
+.howb .how dt,.cardw.you .how dt{color:inherit;opacity:.78}
+.howb .how .ok,.cardw.you .how .ok{border-color:color-mix(in srgb,currentColor 22%,transparent)}
+.howb .how .ok dt,.cardw.you .how .ok dt,.hero .how .ok dt{opacity:1}
+.cardw.you .how{margin:6px 0 12px}
+.hero .how{margin:0 0 16px}
+.hero .how dt{color:inherit;opacity:.8}
+.hero .how dd{font-size:16.5px}
+.hero .how .ok{border-color:rgba(255,255,255,.32)}
+.hero .plan{font-size:24px;margin-bottom:12px}
+.seg+.howb{margin-top:12px}
+.rt-h{margin:30px 0 12px}
+.rt{position:relative;display:grid;gap:2px}
+.rt::before{content:"";position:absolute;left:21px;top:32px;bottom:32px;width:4px;border-radius:2px;background:var(--line)}
+.rt-row{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 12px 8px 0;border:0;border-radius:20px;background:none;color:var(--ink);font:700 17px/1.2 var(--body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rt-n{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:4px solid var(--line);background:var(--page);color:var(--mute);font:800 17px var(--body)}
+.rt-n svg{width:22px;height:22px}
+.rt-row.done .rt-n{border-color:var(--you);background:var(--you);color:var(--on-you)}
+.rt-row.cur .rt-n{border-color:var(--you);background:var(--card);color:var(--you-ink)}
+.rt-t{flex:1}
+.rt-t small{display:block;margin-top:2px;font:400 14px/1.25 var(--body);color:var(--mute)}
+.rt-row:not(.done):not(.cur) .rt-t{color:var(--mute)}
+.rt-row>svg{flex:none;width:30px;height:30px;color:var(--mute)}
+.rt-row.cur>svg{color:var(--ink)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps span{padding:10px 2px 9px;border-radius:12px;background:var(--line);color:var(--mute);font:700 13px/1 var(--body);text-align:center}
+.steps span.on{background:var(--you);color:var(--on-you)}
+.steps span.dn{background:var(--you-soft);color:var(--you-ink)}
+.sheet.n{background:var(--card)}
+.opt.you[aria-pressed]{box-shadow:inset 0 0 0 2px var(--you-ink)}
+
+/* la voz de la alarma */
+.alarm{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:4px;margin:10px 0 20px}
+.alarm>svg{width:54px;height:auto}
+.shout{padding:26px 24px 24px;background:var(--alarm);color:var(--on-alarm);text-align:center;font:400 clamp(20px,5.9vw,25px)/1.18 var(--shout);text-wrap:balance;clip-path:polygon(0.0% 0.0%,9.2% 9.6%,19.0% 0.0%,30.1% 8.5%,38.9% 0.0%,50.0% 7.1%,59.8% 0.0%,69.0% 7.4%,79.8% 0.0%,90.8% 7.5%,100.0% 0.0%,95.4% 17.0%,100.0% 33.5%,95.5% 49.8%,100.0% 65.6%,94.1% 84.2%,100.0% 100.0%,90.9% 90.2%,79.2% 100.0%,70.8% 91.3%,59.7% 100.0%,50.3% 91.2%,41.0% 100.0%,31.1% 89.8%,19.6% 100.0%,10.2% 90.3%,0.0% 100.0%,5.1% 83.4%,0.0% 66.0%,5.0% 49.5%,0.0% 33.2%,6.3% 16.6%)}
+main>.shout{width:min(100%,320px);margin:4px auto 16px}
+.stage{padding-top:clamp(4px,4vh,36px)}
+.notif{display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:12px 16px;border-radius:20px;background:var(--card);font-size:15px;line-height:1.3}
+.notif .av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--you);color:var(--on-you);font:800 15px var(--body)}
+.notif b{display:block}
+.notif i{margin-left:auto;flex:none;font-style:normal;font-size:13px;color:var(--mute)}
+.megbox{display:grid;place-items:center;height:118px;margin:0 0 2px}
+.megbox svg{width:calc(44px + var(--k)*16px);height:auto;transition:width .35s cubic-bezier(.3,1.4,.5,1)}
+.mt{margin:12px 0}
+.mt p{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;font:600 15px var(--body);color:var(--mute)}
+.mt div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mt i{height:10px;border-radius:5px;background:var(--line)}
+.mt i.on{background:var(--you)}
+.status{min-height:2.9em;margin:12px 0 0}
+
+/* hoja de respuesta y aviso */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:480px;margin:0 auto;padding:24px 20px calc(16px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--card);box-shadow:0 -12px 40px rgb(10 12 40/.18);animation:up .28s cubic-bezier(.2,.9,.3,1)}
+.sheet.e{background:var(--alarm-soft)}
+.sheet.s{background:var(--you-soft)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.verdict{margin:0 0 8px;font:800 36px/1 var(--display);font-stretch:75%}
+.sheet.e .verdict{color:var(--alarm-ink)}
+.sheet.s .verdict{color:var(--you-ink)}
+.sheet .why{margin:0 0 10px;font-size:18px;line-height:1.38}
+.sheet .alt{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:var(--card);font:700 17px/1.3 var(--body);color:var(--you-ink)}
+.sheet .alt span{display:block;font:600 13px var(--body);color:var(--mute);margin-bottom:2px}
+.sheet .btn{margin-top:14px}
+.snack{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:min(calc(100% - 32px),440px);padding:4px 6px 4px 18px;border-radius:18px;background:var(--ink);color:var(--page);font:600 15px/1.3 var(--body);animation:pop .22s ease-out}
+.snack span{padding:10px 0}
+.snack button{flex:none;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:700 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* bienvenida */
+.prom{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:18px}
+.prom li{position:relative;padding-left:26px}
+.prom li::before{content:"";position:absolute;left:2px;top:.48em;width:10px;height:10px;border-radius:50%;background:var(--you)}
+
+/* pestañas */
+.tabs{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;transform:translateX(-50%);display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(calc(100% - 32px),300px);padding:6px;border:1px solid var(--line);border-radius:28px;background:var(--card);box-shadow:0 10px 30px rgb(10 12 40/.12)}
+@supports (backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px)){.tabs{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}}
+/* Navegación arriba, en el flujo: no depende de la altura del marco donde se abra */
+.navseg{display:flex;gap:4px;padding:4px;border-radius:22px;background:var(--card)}
+.navseg button{min-height:44px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--mute);font:600 15px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.navseg button[aria-current=page]{background:var(--you-soft);color:var(--you-ink);font-weight:700}
+.navseg button:focus-visible{outline:3px solid var(--you-ink);outline-offset:2px}
+.root main{padding-bottom:28px}
+#top{position:sticky;top:0;z-index:6;margin:0 -20px;padding:4px 20px;background:var(--page)}
+.steps{display:flex;gap:6px}
+.steps span{flex:none;min-width:36px;padding-inline:10px}
+.steps span.on{flex:1}
+.snack{bottom:auto;top:calc(68px + env(safe-area-inset-top));pointer-events:none}
+.snack button{pointer-events:auto}
+.root #snack{position:sticky;bottom:14px;z-index:9;display:grid;justify-items:center;pointer-events:none}
+.root .snack{position:static;transform:none;width:auto;max-width:100%}
+/* La respuesta de cada tarjeta va en el flujo, donde estaban los botones */
+.sheet{position:static;max-width:none;margin:0;padding:22px 20px 20px;border-radius:28px;box-shadow:none;animation:pop .22s ease-out}
+.dock.has-sheet{padding-top:10px}
+/* Marco más alto que un móvil (visor de escritorio): el botón sigue al contenido en vez de irse al fondo */
+.tall,.tall body{height:auto}
+.tall .app{min-height:0;padding-bottom:40px}
+.tall .dock{position:static;margin-top:20px}
+.tall .quiet{min-height:400px}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;border-radius:22px;background:none;color:var(--mute);font:600 12.5px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{background:var(--you-soft);color:var(--you-ink);font-weight:700}
+.demo{margin:0 0 10px;padding:8px 12px;border-radius:12px;border:2px dashed var(--line);font:600 13.5px/1.3 var(--body);color:var(--mute);text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header id="top"></header>
+<main id="v" tabindex="-1"><h1>Paso</h1><p class="lede">Cargando…</p></main>
+<div id="over"></div>
+<div id="snack" aria-live="polite"></div>
+</div>
+<script src="config.js"></script>
+<script>
+{
+const KEY='paso.v1';
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+// Versión instalada en el móvil (la monta mkiphone.py): HOSTED la marca; WATCH dice que el padre ve las marcas
+const HOSTED=true;
+const WATCH=true;
+// Evolución: cada paso queda apuntado con su día (sin horas). Si WATCH, además se pone en cola para enviarlo
+const logEv=(e,pid,n)=>{const d=td();store.log=store.log||[];store.log.push({d,e,p:pid,n});if(store.log.length>600)store.log=store.log.slice(-600);
+if(WATCH){store.q=store.q||[];store.q.push({d,e,t:String((P[pid]||{}).t||'').slice(0,80),n});if(store.q.length>300)store.q=store.q.slice(-300)}};
+const unlogMark=pid=>{const L=store.log||[];for(let i=L.length-1;i>=0;i--){if(L[i].e==='win'&&L[i].p===pid){L.splice(i,1);continue}if(L[i].e==='mark'&&L[i].p===pid){L.splice(i,1);break}if(L[i].e==='pick'||L[i].e==='again')break}
+if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'undo',t:String((P[pid]||{}).t||'').slice(0,80),n:(store.step||{}).n||0})}};
+// Envío al registro del padre: solo si WATCH y hay dirección en config.js. Sin respuesta legible (no-cors): si la red falla, se reintenta
+let flushing=false;
+const flush=()=>{const u=WATCH&&typeof window.PASO_SYNC==='string'?window.PASO_SYNC.trim():'';
+if(!/^https:\/\//.test(u)||flushing||!(store.q&&store.q.length)||navigator.onLine===false)return;
+flushing=true;const batch=store.q.slice(0,40);const s=store.step&&P[store.step.pid]?store.step:null;
+const body=JSON.stringify({v:1,ev:batch,now:{d:td(),g:s?P[s.pid].t:'',n:s?(s.n||0):0,w:store.wins||0,m:(store.log||[]).filter(x=>x.e==='mark').length}});
+fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true})
+.then(()=>{store.q=(store.q||[]).slice(batch.length);save();flushing=false;if(store.q.length)flush()}).catch(()=>{flushing=false})};
+if(WATCH){addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()})}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GO='<svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22c3-10 10-15 20-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 3l6 5-6 5" fill="none" stroke="var(--spray)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="26" r="3.5" fill="currentColor"/></svg>';
+const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Se le llama por su nombre, «el TOC», salvo que él le ponga un mote
+const MOTES=['el TOC','el Pesado','el Eco','el Troll'];
+const mote=()=>store.mote||'el TOC';
+const deMote=()=>{const m=mote();return /^el /i.test(m)?'del '+m.slice(3):'de '+m};
+const aMote=()=>{const m=mote();return /^el /i.test(m)?'al '+m.slice(3):'a '+m};
+// Personaje del TOC: 'meg' (megáfono) o 'gar' (garabato, a prueba)
+const CHAR='gar';
+const cx=(a,b)=>CHAR==='gar'?b:a;
+// Personaje alternativo, a prueba: el Garabato. Misma caja, mismas caras y mismos accesorios que el megáfono
+const GAR=(n,m,x)=>{m=m||(n>=3?'a':'n');const K='#14151f';
+const eyes=m==='z'?`<path d="M31 46q4.5 3.5 9 0M43.5 44q4.5 3.5 9 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
+:`<circle cx="35.5" cy="45" r="5.2" fill="#fff" stroke="${K}" stroke-width="2.4"/><circle cx="48" cy="43" r="5.2" fill="#fff" stroke="${K}" stroke-width="2.4"/><circle cx="37" cy="45.4" r="2.2" fill="#14151f"/><circle cx="49.500" cy="43.400" r="2.2" fill="#14151f"/>${m==='a'?`<path d="M29.500 37.500l9 3.600M54 35l-9 3.600" stroke="${K}" stroke-width="3.200" stroke-linecap="round"/>`:''}`;
+const mouth=m==='a'?`<path d="M37 59q5-6 10 0z" fill="${K}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`:m==='z'?`<circle cx="42" cy="57" r="2.2" fill="${K}"/>`:`<path d="M37 57q5 4 10 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
+const L=[[42,50,25,21,38],[41,51,22,16,-58],[42,51,30,17,-20],[43,50,31,13,74],[42,50,15,26,8]];
+const k=Math.min(5,2+n);
+const T=n<3?[]:n<4?['M15 67L5 77','M69 31l10-11']:['M15 67L5 77','M69 31l10-11','M75 58l12 4','M21 27l-8-9'];
+const two=(tag,geo,cap)=>`<${tag} ${geo} fill="none" stroke="${K}" stroke-width="8.600"${cap}/><${tag} ${geo} fill="none" stroke="var(--spray)" stroke-width="4.200"${cap}/>`;
+const body=m==='z'?two('path','d="M31 63l-8 7"',' stroke-linecap="round"')+`<circle cx="42" cy="52" r="16" fill="var(--spray)" stroke="${K}" stroke-width="4.400"/><path d="M33 60q9 6 18 0" fill="none" stroke="${K}" stroke-width="2.200" stroke-linecap="round" opacity=".45"/>`
+:T.map(d=>two('path',`d="${d}"`,' stroke-linecap="round"')).join('')+'<ellipse cx="42" cy="51" rx="19" ry="16" fill="var(--spray)"/>'+L.slice(0,k).map(e=>two('ellipse',`cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" transform="rotate(${e[4]} ${e[0]} ${e[1]})"`,'')).join('')+'<ellipse cx="41.700" cy="51" rx="15.500" ry="13.500" fill="var(--spray)"/>';
+if(m==='z')return `<svg viewBox="0 0 124 100" aria-hidden="true">${body}<path d="M31 50q4.500 3.500 9 0M43.500 48q4.500 3.500 9 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/><text x="68" y="34" style="font:800 20px var(--body);fill:var(--mute)">z z</text>${x||''}</svg>`;
+return `<svg viewBox="0 0 124 100" aria-hidden="true">${body}${eyes}${mouth}${x||''}</svg>`};
+const MEGA=(n,m,x)=>{m=m||(n>=3?'a':'n');
+const eyes=m==='z'?'<path d="M31 46q4.5 3.5 9 0M43.5 44q4.5 3.5 9 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'
+:`<circle cx="35.5" cy="45" r="5.2" fill="#fff" stroke="var(--ink)" stroke-width="2.4"/><circle cx="48" cy="43" r="5.2" fill="#fff" stroke="var(--ink)" stroke-width="2.4"/><circle cx="37" cy="45.4" r="2.2" fill="#14151f"/><circle cx="49.5" cy="43.4" r="2.2" fill="#14151f"/>${m==='a'?'<path d="M29.5 37.5l9 3.6M54 35l-9 3.6" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>':''}`;
+const mouth=m==='a'?'<path d="M37 59q5-6 10 0z" fill="var(--ink)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>':m==='z'?'<circle cx="42" cy="58" r="2.2" fill="var(--ink)"/>':'<path d="M37 57q5 4 10 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>';
+return `<svg viewBox="0 0 124 100" aria-hidden="true"><rect x="6" y="38" width="15" height="24" rx="5" fill="var(--ink)"/><path d="M19 39 L58 20 V80 L19 61 Z" fill="var(--spray)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>${eyes}${mouth}<path d="M30 66 L35 86 H46 L42 71" fill="var(--bg)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${m==='z'?'<text x="68" y="34" style="font:800 20px var(--body);fill:var(--mute)">z z</text>':[0,1,2,3,4,5].slice(0,n).map(i=>`<path d="M${69+i*9} ${50-(9+i*6)} Q${78+i*9} 50 ${69+i*9} ${50+(9+i*6)}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`).join('')}${x||''}</svg>`};
+const MEG=(n,m,x)=>CHAR==='gar'?GAR(n,m,x):MEGA(n,m,x);
+// El TOC disfrazado: un accesorio por patrón
+const DIS={
+mirar:'<circle cx="35.5" cy="45" r="8.6" fill="none" stroke="var(--you)" stroke-width="3.2"/><circle cx="49" cy="43" r="8.6" fill="none" stroke="var(--you)" stroke-width="3.2"/><path d="M27 43l-6-3" stroke="var(--you)" stroke-width="3.2" stroke-linecap="round"/>',
+todavia:'<circle cx="98" cy="26" r="15" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5"/><path d="M98 17v9l6.500 4" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+sucio:'<circle cx="92" cy="20" r="8.500" fill="none" stroke="var(--you)" stroke-width="3.2"/><circle cx="108" cy="36" r="5.500" fill="none" stroke="var(--you)" stroke-width="3.2"/><circle cx="94" cy="46" r="4" fill="none" stroke="var(--you)" stroke-width="3.2"/>',
+resolver:'<path d="M101 27a5 5 0 1 0-5 5 10 10 0 1 0 10-10 15 15 0 1 0 0 30" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round"/>',
+pega:'<path d="M86 36a9 9 0 0 1-1-17.500 11 11 0 0 1 20-2 8.500 8.500 0 0 1 3 16.500 7 7 0 0 1-5 3z" fill="var(--ink)"/><path d="M96 19v8" stroke="var(--bg)" stroke-width="3.500" stroke-linecap="round"/><circle cx="96" cy="32" r="1.900" fill="var(--bg)"/>',
+deberia:'<rect x="80" y="10" width="36" height="26" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3.500" transform="rotate(8 98 23)"/><text x="98" y="30" text-anchor="middle" transform="rotate(8 98 23)" style="font:800 17px var(--body);fill:var(--spray)">10</text>'
+};
+const alarm=t=>`<div class="alarm">${MEG(2)}<div class="shout">«${esc(t)}»</div></div>`;
+function tally(n){
+if(!n)return '';
+const m=Math.min(n,25);let d='';
+for(let i=0;i<m;i++){const g=Math.floor(i/5),k=i%5,x0=g*44+5;
+if(k<4){const x=x0+k*8;d+=`<path pathLength="1" d="M${x+((i*7)%3-1)} 4 L${x+((i*5)%3-1)} 28"/>`}
+else d+=`<path pathLength="1" d="M${x0-4} 25 L${x0+29} 7"/>`}
+const w=(Math.ceil(m/5)-1)*44+(m%5===0?40:(m%5)*8+2);
+return `<svg viewBox="0 0 ${w} 32" fill="none" stroke-width="3.4" stroke-linecap="round" role="img" aria-label="${n} ${n===1?'vez':'veces'}">${d}</svg>`;
+}
+const I={
+back:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+close:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+gear:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 8h9M18 8h1M5 16h1M10 16h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+home:'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 11.2L12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+story:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M7 34c1.5-8 6.5-12 13-12s11.5 4 13 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M27 6l5-3" stroke="var(--alarm)" stroke-width="3.2" stroke-linecap="round"/></svg>',
+loop:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M33 20a13 13 0 1 1-6-11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M25 3l3 7-7 2" fill="none" stroke="var(--alarm)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+hand:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H16l-8 6v-6a4 4 0 0 1-2-4z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M14 14h12M14 20h7" stroke="var(--you-ink)" stroke-width="3.2" stroke-linecap="round"/></svg>'
+};
+// Ilustraciones de cada momento (96×72): tinta, blanco, y un acento naranja o azul
+const ILL=x=>`<svg viewBox="0 0 96 72" aria-hidden="true">${x}</svg>`;
+const IC={
+sentado:ILL('<rect x="58" y="10" width="22" height="30" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 40h46c0 14-9 22-23 22S22 54 22 40z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 40h56" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round"/><path d="M38 62v6h16v-6" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="20" r="3.4" fill="var(--spray)"/><circle cx="35" cy="20" r="3.4" fill="var(--spray)"/><circle cx="46" cy="20" r="3.4" fill="var(--spray)"/>'),
+papel:ILL('<path d="M30 11h38v40l-6.3 6-6.3-6-6.3 6-6.3-6-6.3 6-6.5-6z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 27h13M48 38h13" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/><ellipse cx="30" cy="30" rx="16" ry="19" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="30" cy="30" rx="5" ry="6.5" fill="var(--ink)"/>'),
+acabar:ILL('<rect x="16" y="40" width="50" height="22" rx="11" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 51h22" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="25" r="7.5" fill="none" stroke="var(--you)" stroke-width="3.5"/><circle cx="46" cy="15" r="5" fill="none" stroke="var(--you)" stroke-width="3.5"/><circle cx="60" cy="27" r="8.5" fill="none" stroke="var(--you)" stroke-width="3.5"/><path d="M82 38c4.500 6.500 6.500 9.500 6.500 13a6.500 6.500 0 0 1-13 0c0-3.500 2-6.500 6.500-13z" fill="var(--you)"/>'),
+ducha:ILL('<path d="M16 66V22a10 10 0 0 1 10-10h18a13 13 0 0 1 13 13v4" fill="none" stroke="var(--ink)" stroke-width="4.500" stroke-linecap="round"/><path d="M40 29h34l-4 11H44z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M49 47v7M57 47v12M65 47v7M53 60v6M61 63v4" stroke="var(--you)" stroke-width="3.5" stroke-linecap="round"/>'),
+ropa:ILL('<path d="M34 10L13 23l7.500 14 9.500-5v30h36V32l9.500 5L83 23 62 10c-2 7.500-7 11-14 11s-12-3.500-14-11z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 44h20v10H38z" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linejoin="round"/><path d="M44 22v9M52 22v9" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>'),
+dudas:ILL('<path d="M32 48a14 14 0 0 1-3-27.500 17 17 0 0 1 31-4.500 13.500 13.500 0 0 1 13 20.500A11.500 11.500 0 0 1 62 48z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 30a4.500 4.500 0 1 0-4.500 4.500 9 9 0 1 0 9-9" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round"/><circle cx="25" cy="58" r="4.500" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="66" r="2.600" fill="var(--ink)"/>'),
+nose:ILL('<circle cx="28" cy="36" r="6.500" fill="var(--ink)"/><circle cx="48" cy="36" r="6.500" fill="var(--ink)"/><circle cx="68" cy="36" r="6.500" fill="var(--spray)"/>')
+};
+
+// Un dibujo pequeño por cada una de las cuatro ideas
+const IDI={
+alarma:ILL('<path d="M48 11c-11 0-18 8-18 19v13l-7 9h50l-7-9V30c0-11-7-19-18-19z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="59" r="5" fill="var(--ink)"/><path d="M17 22c-4 6-4 14 0 20M79 22c4 6 4 14 0 20" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round"/><path d="M8 15c-6 10-6 24 0 34M88 15c6 10 6 24 0 34" fill="none" stroke="var(--spray)" stroke-width="3.5" stroke-linecap="round"/>'),
+bucle:ILL('<circle cx="48" cy="36" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M48 10a26 26 0 1 1-24.5 17.3" fill="none" stroke="var(--spray)" stroke-width="7" stroke-linecap="round"/><path d="M27.500 16.500L14 24l18.500 7z" fill="var(--spray)" stroke="var(--spray)" stroke-width="3" stroke-linejoin="round"/>'),
+duda:ILL('<path d="M8 60h80" stroke="var(--line)" stroke-width="3.5" stroke-linecap="round"/><path d="M10 56C28 56 32 16 46 16s20 40 40 40" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="46" cy="16" r="6" fill="var(--spray)"/><circle cx="80" cy="54" r="7" fill="var(--you)"/>'),
+discutir:ILL('<path d="M14 8h44a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H34L22 50V40h-8a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="var(--card)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="24" r="3.4" fill="var(--spray)"/><circle cx="36" cy="24" r="3.4" fill="var(--spray)"/><circle cx="48" cy="24" r="3.4" fill="var(--spray)"/><path d="M50 58h36M76 48l10 10-10 10" fill="none" stroke="var(--you)" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>')
+};
+
+const MOM=[
+{id:'sentado',l:'Váter, sentado',s:'Antes del papel'},
+{id:'papel',l:'Váter, papel',s:'Al limpiarme'},
+{id:'acabar',l:'Después del váter',s:'Las manos y la muda'},
+{id:'ducha',l:'Ducha',s:'Al entrar o al cerrar el grifo'},
+{id:'ropa',l:'Ropa',s:'La siento sucia'},
+{id:'dudas',l:'Pensamientos',s:'Culpas y dudas, sobre todo de noche'},
+{id:'nose',l:'No lo sé',s:'Te propongo uno general'}
+];
+const MOT={
+asegurar:'Me quedo sentado, por si queda algo',
+empujon:'Cojo aire y aprieto, por si sale más',
+todavia:'Noto que no he terminado del todo',
+mirar:'Quiero mirar o comprobar otra vez',
+piel:'Me pongo a tocarme los granos',
+repasar:'Me pongo a repasar algo en la cabeza',
+asco:'Me da asco, lo siento sucio',
+arrancar:'Sé lo que toca, pero me quedo parado',
+susto:'Me salta un pensamiento que me asusta',
+deberia:'Me pregunto si estoy lo bastante bien',
+cuerpo:'Me duele, sangro o estoy malo de la tripa',
+nose:'No lo sé'
+};
+const MOTBY={
+sentado:['asegurar','empujon','repasar','piel','arrancar'],
+papel:['mirar','todavia','asco'],
+acabar:['mirar','asco','todavia'],
+ducha:['todavia','repasar','asco','arrancar'],
+ropa:['asco','mirar'],
+dudas:['repasar','susto','deberia'],
+nose:['todavia','repasar','arrancar']
+};
+const EXP={
+asegurar:['Quedarte sentado por si queda algo','El «seguro del todo» no llega nunca.','Es la sensación de que {falta algo}, no un aviso del cuerpo. Esperar o comprobar *alarga el rato*. Si queda algo, [el cuerpo avisará más tarde], como a todo el mundo.'],
+empujon:['El empujón de comprobar','Apretar fuerte ya no es hacer de vientre: es comprobar.','Forzar así puede dejar la zona sensible, con la sensación de que {aún queda algo}. El empujón *alimenta la duda* que quiere quitar.'],
+todavia:['La sensación de no haber terminado','No avisa de un peligro: pide que esperes hasta sentir que has terminado.','Si esperas a sentirlo, *aprende que esperar funciona*. Y la próxima vez {pide más rato}.'],
+mirar:['Una mirada más','Cada mirada le dice a tu cabeza que hacía falta mirar.','Calma un momento, pero la duda *vuelve antes* y pide otra. Y cuanto más miras, {menos te fías} de lo que viste.'],
+piel:['La piel engancha','Tocar un grano da un alivio pequeño y pide otro.','La mano va sola, sobre todo sentado y con luz fuerte. *No es falta de voluntad*: es un circuito, y [se puede cortar].'],
+repasar:['El ritual que no se ve','Repasar algo en la cabeza también es un ritual, aunque nadie lo vea.','Calma un rato y {pide otra vuelta}. La duda no se resuelve pensando: se hace pequeña cuando [la dejas sin contestar y haces lo siguiente].'],
+asco:['El asco va a su ritmo','El asco tarda más en irse que la suciedad.','Lavar o cambiarte otra vez para quitártelo {lo alarga}. Si no repites, [se va solo].'],
+arrancar:['Empezar cuesta el doble','No es pereza: cambiar de una cosa a otra cuesta más.','Con TDAH, arrancar cuesta y el tiempo se escapa sin notarlo. Ayuda decidir [solo la primera cosa que haces con la mano]: coger el papel o abrir el agua.'],
+susto:['Pensamientos que asustan','Un pensamiento no es un deseo ni dice quién eres.','Salta solo, y *le pasa a casi todo el mundo*. Cuanto más lo empujas, lo tapas o lo discutes, {más vuelve}.'],
+deberia:['Debería sentirme mejor','Preguntarte cómo estás estropea el momento.','Nadie está feliz del todo, todo el rato. Esperar a sentirte perfecto es {otra forma de hacerle caso al TOC}.'],
+nose:['No hace falta saberlo','Puedes elegir un gesto igual.','A veces no está claro qué pasa en ese momento. *Al practicar suele verse mejor.*']
+};
+// Cada gesto: cu = cuándo (señal que se nota) · y = qué hago (acción que se ve) · c = cuenta si… · mi/mc = versión pequeña · n = nota
+const PR=[
+{id:'aire',m:['sentado'],mo:['empujon','asegurar','todavia'],t:'Sin el empujón de comprobar',
+cu:'Sentado, ya no sale nada sin apretar y noto que cojo aire para apretar fuerte.',
+y:'Suelto el aire y cojo el papel.',
+c:'cogí el papel sin dar ese empujón, aunque la duda siguiera ahí.',
+mi:'Solo la primera vez que me pille cogiendo aire: lo suelto. Lo que haga después, como salga.',
+mc:'solté el aire una vez.',
+n:'Mientras el cuerpo empuja solo, no hay nada que cambiar.'},
+{id:'papel',m:['sentado','nose'],mo:['asegurar','todavia','repasar','nose'],t:'Cojo el papel sin esperar',
+cu:'Sentado, ya no sale nada sin apretar y la cabeza dice «espera, por si queda algo».',
+y:'Cojo el papel en ese momento y empiezo a limpiarme.',
+c:'cogí el papel sin quedarme a esperar, aunque notara que faltaba algo.',
+mi:'Solo cojo el papel y lo tengo en la mano. Empezar a limpiarme, cuando me salga.',
+mc:'tuve el papel en la mano sin haberme quedado a esperar.'},
+{id:'pillo',m:['sentado','nose'],mo:['repasar','todavia','nose'],t:'«Es el TOC», y cojo el papel',
+cu:'Sentado, ya he terminado y me pillo repasando algo en la cabeza: una conversación, algo que hice.',
+y:'Digo por dentro «es el TOC» y cojo el papel, sin terminar el repaso.',
+c:'cogí el papel con el asunto a medias.',
+mi:'Solo digo por dentro «es el TOC», una vez. Lo demás, como salga.',
+mc:'lo dije una vez al pillarme.'},
+{id:'piel',m:['sentado','ducha'],mo:['piel'],t:'La mano fuera de la piel',
+cu:'En el váter o en la ducha, noto que la mano va a un grano.',
+y:'Apoyo esa mano en la pierna y con la otra hago lo siguiente: coger el papel o el gel.',
+c:'una vez bajé la mano antes de tocar el grano.',
+mi:'Solo preparo el sitio antes de empezar: la luz más floja que haya y sin espejo delante.',
+mc:'preparé el sitio antes de empezar.'},
+{id:'gesto',m:['sentado','nose'],mo:['arrancar','nose'],t:'Arranco con una sola cosa',
+cu:'Sentado, sé que toca coger el papel y me quedo parado, con la cabeza en otra cosa.',
+y:'Hago una sola cosa: alargo la mano y cojo el papel.',
+c:'tuve el papel en la mano.',
+mi:'Solo toco el rollo con la mano. Cogerlo, cuando me salga.',
+mc:'toqué el rollo.'},
+{id:'ultima',m:['papel'],mo:['mirar','todavia','nose'],t:'La última tira, sin mirar',
+cu:'Antes de coger el papel digo cuántas pasadas voy a dar. Llego a la última.',
+y:'La suelto en el váter sin mirarla.',
+c:'una tira cayó sin que la mirara.',
+mi:'Sin decidir número: la tira que yo elija como última cae sin mirarla.',
+mc:'una tira cayó sin que la mirara.',
+n:'El número no es una regla: solo sirve para saber cuál es la última.'},
+{id:'unamenos',m:['papel'],mo:['mirar','todavia','asco'],t:'Sin la pasada «por si acaso»',
+cu:'Ya he dado las pasadas que dije y la cabeza pide «una más, por si acaso».',
+y:'No cojo más papel y me levanto.',
+c:'me levanté sin esa pasada de más.',
+mi:'Doy esa pasada de más, pero la suelto sin mirarla.',
+mc:'la pasada de más cayó sin que la mirara.'},
+{id:'manos',m:['acabar'],mo:['asco','todavia','nose'],t:'Manos hasta la muñeca',
+cu:'Me lavo las manos después del váter.',
+y:'Jabón una vez, froto solo hasta la muñeca, aclaro y cierro el grifo.',
+c:'el jabón no pasó de la muñeca y no repetí.',
+mi:'El jabón llega como mucho a mitad del antebrazo. Al codo, no.',
+mc:'el jabón no llegó al codo.'},
+{id:'muda',m:['acabar','ropa'],mo:['mirar','todavia','nose'],t:'La muda, al cesto sin mirarla',
+cu:'Me quito la muda para cambiarme.',
+y:'La echo al cesto directamente, sin mirarla.',
+c:'fue al cesto sin que la mirara.',
+mi:'La miro una sola vez, un vistazo, y al cesto. No la vuelvo a coger.',
+mc:'la miré una vez y no la volví a coger.'},
+{id:'agua',m:['ducha'],mo:['repasar','arrancar','nose'],t:'Abro el agua lo primero',
+cu:'Entro en la ducha y me quedo parado con el agua cerrada: repasando algo o sin arrancar.',
+y:'Digo por dentro «es el TOC» y abro el agua.',
+c:'abrí el agua al pillarme parado.',
+mi:'Solo pongo la mano en el grifo. Abrirlo, cuando me salga.',
+mc:'puse la mano en el grifo al pillarme.'},
+{id:'grifo',m:['ducha'],mo:['todavia','asco','nose'],t:'Cierro al acabar la última zona',
+cu:'Ya me he enjabonado y aclarado todo el cuerpo una vez, y la cabeza dice que todavía no estoy limpio.',
+y:'Cierro el grifo y cojo la toalla.',
+c:'cerré el grifo sin repetir ninguna zona al final.',
+mi:'Antes de cerrar repito una zona como mucho. Después, cierro.',
+mc:'cerré habiendo repetido una zona o ninguna.'},
+{id:'jabon',m:['ducha'],mo:['asco','todavia','repasar'],t:'Jabón una vez por zona',
+cu:'Acabo de enjabonar una zona y noto que quiero repetirla.',
+y:'Paso el jabón a la zona siguiente.',
+c:'ninguna zona llevó jabón dos veces.',
+mi:'Solo con una zona, que elijo antes de entrar (por ejemplo, los brazos): esa lleva jabón una vez.',
+mc:'esa zona llevó jabón una sola vez.'},
+{id:'orden',m:['ducha'],mo:['todavia','repasar'],t:'Empiezo por otra parte',
+cu:'Abro el agua y voy a empezar a enjabonarme por donde siempre.',
+y:'Empiezo por otra parte del cuerpo. Cualquiera menos la de siempre.',
+c:'la primera zona con jabón no fue la de siempre.',
+mi:'La ducha, como siempre. Solo dejo el gel en un sitio distinto al de siempre.',
+mc:'el gel estuvo en otro sitio.'},
+{id:'prenda',m:['ropa'],mo:['asco','todavia','nose'],t:'Me pongo algo ya usado',
+cu:'Me visto y hay una sudadera o un pantalón que ya llevé un día y no tiene manchas.',
+y:'Me pongo esa prenda y salgo de mi cuarto con ella.',
+c:'la llevé puesta ese día, aunque la sintiera sucia.',
+mi:'Solo la sudadera, y solo mientras estoy en casa.',
+mc:'la llevé puesta en casa.'},
+{id:'cesto',m:['ropa'],mo:['asco','mirar','todavia'],t:'Al armario, no al cesto',
+cu:'Me quito una sudadera o un pantalón que he llevado un solo día y no tiene manchas.',
+y:'Lo dejo en la silla o en el armario. Al cesto, no.',
+c:'esa prenda no fue al cesto.',
+mi:'Solo con la sudadera.',
+mc:'la sudadera no fue al cesto.'},
+{id:'vueltas',m:['dudas','nose'],mo:['repasar','nose'],t:'«Es el TOC», y a lo siguiente',
+cu:'Me pillo repasando algo que dije o hice: si contesté mal, si mentí, algo de hace tiempo.',
+y:'Digo por dentro «es el TOC», dejo el repaso sin terminar y hago con las manos lo que tocaba: recoger, vestirme, ir a cenar.',
+c:'me puse con lo siguiente sin llegar a una conclusión.',
+mi:'Solo digo por dentro «es el TOC», una vez. Lo demás, como salga.',
+mc:'lo dije una vez al pillarme.'},
+{id:'puede',m:['dudas','nose'],mo:['repasar','nose'],t:'«Puede que sí, puede que no»',
+cu:'Me viene un «¿y si…?»: ¿y si contesté mal?, ¿y si hice algo malo?',
+y:'Contesto por dentro una sola vez «puede que sí, puede que no». No añado nada y sigo con lo que tenía entre manos.',
+c:'lo dije una vez y no busqué la respuesta.',
+mi:'Solo lo digo. Si después me pongo a buscar la respuesta, no pasa nada.',
+mc:'lo dije una vez.',
+n:'No hace falta creérselo. Vale con decirlo.'},
+{id:'noche',m:['dudas'],mo:['susto','repasar','nose'],t:'Luz apagada, duda sin contestar',
+cu:'Estoy en la cama y vuelve una duda o el repaso de algo que hice.',
+y:'No enciendo la luz ni cojo el móvil. Me doy la vuelta y la dejo sin contestar.',
+c:'no encendí la luz ni me levanté para aclararlo.',
+mi:'Le pongo nombre por dentro, «la de siempre», y me doy la vuelta. Si luego le doy vueltas, no pasa nada.',
+mc:'le puse nombre y me di la vuelta.'},
+{id:'gracias',m:['dudas'],mo:['susto'],t:'«Gracias, cabeza»',
+cu:'Me salta un pensamiento o una imagen que me asusta.',
+y:'Digo por dentro «gracias, cabeza», una vez. No lo borro ni pienso algo bueno para taparlo, y sigo con lo que tenía entre manos.',
+c:'no lo tapé con otro pensamiento ni lo repasé.',
+mi:'Solo lo digo. Si después lo tapo o lo repaso, no pasa nada.',
+mc:'lo dije una vez.'},
+{id:'animo',m:['dudas'],mo:['deberia'],t:'No me pongo nota',
+cu:'Me pillo preguntándome «¿estoy bien?» o «¿lo estoy pasando lo bastante bien?».',
+y:'No me contesto. Miro lo que tengo delante (la gente, la pantalla, el plato) y sigo con eso.',
+c:'dejé la pregunta sin respuesta y volví a lo que hacía.',
+mi:'Solo cuando me pase estando con amigos o jugando.',
+mc:'dejé la pregunta sin respuesta esa vez.'},
+];
+const P=Object.fromEntries(PR.map(p=>[p.id,p]));
+// Cada gesto suma en el patrón que entrena
+const SPAT={aire:'mirar',papel:'todavia',pillo:'resolver',agua:'resolver',vueltas:'resolver',ultima:'mirar',unamenos:'mirar',manos:'sucio',muda:'mirar',grifo:'todavia',jabon:'sucio',orden:'todavia',prenda:'sucio',cesto:'sucio',puede:'resolver',noche:'resolver',gracias:'pega',animo:'deberia'};
+const LOOPD='M170 36 C258 36 310 76 310 120 C310 166 258 204 170 204 C82 204 30 166 30 120 C30 76 82 36 170 36 Z';
+function loopSVG(stage){
+const st=[[170,36,'Pensamiento pesado','duda, imagen, sensación',170,74,'middle'],[310,120,'Mal rato','ansiedad, asco, nervios',292,114,'end'],[170,204,'Ritual','miro, repito, espero',170,158,'middle'],[30,120,'Alivio','dura poco',48,114,'start']];
+const ar=[[273,61.5,33],[273,179,148],[67,179,-148],[67,61.5,-33]];
+const on=i=>stage<0||i<=stage;
+const hot=stage<0||stage>=3;
+return `<svg viewBox="0 0 340 236" role="img" aria-label="El círculo del TOC: pensamiento pesado, mal rato, ritual, alivio corto, y vuelve más fuerte">
+<path d="${LOOPD}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+${hot?'<path d="M30 120 C30 76 82 36 170 36" fill="none" stroke="var(--spray)" stroke-width="14" stroke-linecap="round"/>':''}
+${ar.map((a,i)=>`<path d="M-7 -6 L7 0 L-7 6 Z" transform="translate(${a[0]} ${a[1]}) rotate(${a[2]})" fill="${i===3&&hot?'var(--bg)':'var(--ink)'}" opacity="${on(i)?1:.25}"/>`).join('')}
+${st.map((s,i)=>`<g class="st${on(i)?' on':''}"><circle cx="${s[0]}" cy="${s[1]}" r="11"/><text x="${s[4]}" y="${s[5]}" text-anchor="${s[6]}" class="t1">${s[2]}</text><text x="${s[4]}" y="${s[5]+20}" text-anchor="${s[6]}" class="t2">${s[3]}</text></g>`).join('')}
+${hot?'<text x="22" y="20" class="t2" style="fill:var(--alarm-ink);font-weight:700">y vuelve más fuerte</text>':''}
+${stage<0&&!reduce?`<circle r="8" fill="var(--spray)"><animateMotion dur="7s" repeatCount="indefinite" path="${LOOPD}"/></circle>`:''}
+</svg>`;
+}
+function salidaSVG(){
+const W='M30 166 C55 166 66 58 95 56 C125 54 150 118 200 134 C245 148 285 144 316 146';
+return `<svg viewBox="0 0 340 212" role="img" aria-label="El mal rato sube y luego baja o se queda de fondo, mientras tú haces lo siguiente" data-k="ola">
+<path d="${W} L316 176 L30 176 Z" fill="var(--spray)" fill-opacity=".14"/>
+<path d="${W}" fill="none" stroke="var(--spray)" stroke-width="6" stroke-linecap="round"/>
+<path d="M22 176 H312" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+<path d="M304 166 L318 176 L304 186" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="30" cy="166" r="9" fill="var(--ink)"/>
+<text x="95" y="38" text-anchor="middle" class="t1">el mal rato sube</text>
+<text x="316" y="96" text-anchor="end" class="t2">y luego baja,</text>
+<text x="316" y="114" text-anchor="end" class="t2">o se queda de fondo</text>
+<text x="316" y="204" text-anchor="end" class="t1">tú haces lo siguiente</text>
+${reduce?'':`<circle r="7" fill="var(--ink)"><animateMotion dur="5s" repeatCount="indefinite" path="${W}"/></circle>`}
+</svg>`;
+}
+
+// ---- Dibujos para explicar ----
+function vMeter(want,enough){
+return `<svg viewBox="0 0 340 170" role="img" aria-label="El TOC pide ${want}; con ${enough} ya vale">
+<text x="320" y="30" text-anchor="end" class="t1">${want}</text>
+<text x="320" y="50" text-anchor="end" class="t2">lo que pide el TOC</text>
+<rect x="20" y="66" width="300" height="28" rx="14" fill="none" stroke="var(--ink)" stroke-width="3"/>
+<rect x="24" y="70" width="221" height="20" rx="10" fill="var(--blue)"/>
+<path d="M256 80 H310" stroke="var(--spray)" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+<path d="M245 58 V102" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+<text x="245" y="132" text-anchor="middle" class="t1">${enough}</text>
+<text x="245" y="152" text-anchor="middle" class="t2">con esto ya vale</text>
+</svg>`;
+}
+function vLoop(a,b,c){
+const arr=[[232.4,79,60],[170,187,180],[107.6,79,-60]];
+const nd=[[170,43],[232.4,151],[107.6,151]];
+return `<svg viewBox="0 0 340 226" role="img" aria-label="${a}, ${b}, ${c}, y vuelta a empezar">
+<circle cx="170" cy="115" r="72" fill="none" stroke="var(--line)" stroke-width="9"/>
+<path d="M107.6 151 A72 72 0 0 1 170 43" fill="none" stroke="var(--spray)" stroke-width="12" stroke-linecap="round"/>
+${arr.map(p=>`<path d="M-7 -6 L7 0 L-7 6 Z" transform="translate(${p[0]} ${p[1]}) rotate(${p[2]})" fill="var(--ink)"/>`).join('')}
+${nd.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="var(--ink)"/>`).join('')}
+<text x="170" y="24" text-anchor="middle" class="t1">${a}</text>
+<text x="252" y="214" text-anchor="middle" class="t1">${b}</text>
+<text x="88" y="214" text-anchor="middle" class="t1">${c}</text>
+</svg>`;
+}
+function vStairs(){
+const H=[112,88,66,48,34];
+return `<svg viewBox="0 0 340 204" role="img" aria-label="Cuantas más veces miras, menos te fías de lo que viste">
+<text x="20" y="22" class="t2">cuánto te fías de lo que viste</text>
+${H.map((h,i)=>`<rect x="${32+i*58}" y="${152-h}" width="40" height="${h}" rx="6" fill="${i?'var(--spray)':'var(--blue)'}" fill-opacity="${i?(0.85-i*0.13).toFixed(2):1}"/><text x="${52+i*58}" y="172" text-anchor="middle" class="t2">${i+1}ª</text>`).join('')}
+<text x="320" y="198" text-anchor="end" class="t1">más miradas, menos te fías</text>
+</svg>`;
+}
+function vWave(){
+return `<svg viewBox="0 0 340 204" role="img" aria-label="El miedo baja antes; el asco tarda más; tú no repites">
+<path d="M30 40 C80 40 100 140 170 150 C220 156 280 158 316 158" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<path d="M30 40 C110 40 170 70 230 105 C270 128 296 136 316 140" fill="none" stroke="var(--spray)" stroke-width="6" stroke-linecap="round"/>
+<path d="M196 26 H222" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><text x="230" y="31" class="t2">miedo</text>
+<path d="M196 52 H222" stroke="var(--spray)" stroke-width="6" stroke-linecap="round"/><text x="230" y="57" class="t2">asco: tarda más</text>
+<path d="M22 172 H312" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<path d="M304 164 L318 172 L304 180" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316" y="198" text-anchor="end" class="t1">tú no repites</text>
+</svg>`;
+}
+function vBridge(){
+return `<svg viewBox="0 0 340 186" role="img" aria-label="Entre lo de ahora y lo siguiente hay un hueco; un primer gesto pequeño lo cruza">
+<text x="170" y="30" text-anchor="middle" class="t2">cuesta cruzar de una cosa a otra</text>
+<rect x="14" y="58" width="112" height="70" rx="14" fill="none" stroke="var(--ink)" stroke-width="4"/>
+<text x="70" y="99" text-anchor="middle" class="t2">lo de ahora</text>
+<rect x="214" y="58" width="112" height="70" rx="14" fill="var(--blue)"/>
+<text x="270" y="99" text-anchor="middle" class="t2" style="fill:var(--onBlue)">lo siguiente</text>
+<rect x="148" y="102" width="44" height="26" rx="6" fill="var(--spray)"/>
+<path d="M128 120 Q146 74 170 98 Q194 66 212 94" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+<text x="170" y="164" text-anchor="middle" class="t1">un primer gesto</text>
+</svg>`;
+}
+const VIS={
+asegurar:()=>vMeter('seguro del todo','bastante'),
+empujon:()=>vLoop('aprieto fuerte','zona sensible','«queda algo»'),
+todavia:()=>vMeter('«encajado»','suficiente'),
+mirar:vStairs,
+piel:()=>vLoop('toco un grano','alivio pequeño','pide otro'),
+repasar:()=>vLoop('lo repaso','casi lo cierro','otra vuelta'),
+asco:vWave,
+arrancar:vBridge,
+susto:()=>vLoop('salta un pensamiento','intento echarlo','vuelve más'),
+deberia:()=>vMeter('feliz del todo','bien a ratos'),
+nose:()=>salidaSVG()
+};
+
+// ---- Los seis patrones, sacados del mapa. Los nombres de los ejemplos son inventados ----
+// Marcas de texto: *negrita* · {lo del TOC} · [lo tuyo]
+// c: [escena, 'e' le da fuerza | 's' le quita fuerza, por qué] · q: [lo que dice el TOC, hacerle caso, discutir, quitarle fuerza] · r: prácticas de una vez
+const PAT=[
+{id:'todavia',n:'«Todavía no he terminado»',sub:'Esperar a sentir que ya he acabado',vis:()=>vMeter('terminado del todo','suficiente'),
+idea:['A veces no es miedo: es la sensación de que {falta algo} para dar por terminado. El TOC dice {«todavía no has terminado»}. Pasa sentado en el váter, con el papel o al ir a cerrar la ducha.','Si esperas a sentir que ya has terminado, el TOC *aprende a pedirte más rato*. Se puede [hacer lo siguiente sin esa sensación]: coger el papel, cerrar el grifo.'],
+f:['Terminado es terminado, aunque no lo sienta.','Lo noto a medias y paso a lo siguiente.','No necesito sentir que he terminado.'],
+c:[['Hugo se queda sentado un rato más, por si queda algo.','e','Esperar a estar seguro le enseña al TOC que *esperar funciona*. La próxima vez pide más rato.'],
+['Leo coge el papel aunque note que no ha terminado del todo.','s','Hace lo siguiente *con la sensación todavía ahí*. Así aprende su cabeza que se puede.'],
+['Marcos cierra el grifo después de enjabonarse y aclararse una vez, aunque no sienta que ha terminado.','s','*Limpio ya estaba.* La sensación llega más tarde, o no llega, y él ya tiene la toalla.'],
+['Hugo se echa jabón otra vez en la misma zona porque siente que no ha quedado bien.','e','Repetir *busca la sensación* de terminado. Cuanto más la busca, más tarda en llegar.']],
+q:[['Todavía no has terminado. Quédate sentado un poco más.','Vale, me quedo un poco más.','Que ya he terminado, estoy seguro.','Puede que quede algo. Cojo el papel igual.'],
+['No te has enjabonado bien. Enjabónate otra vez.','Me enjabono otra vez y ya.','Me he enjabonado bien, estoy seguro.','No lo noto bien del todo. Me aclaro igual.']],
+r:['Manda un audio a un amigo y no lo vuelvas a grabar, salga como salga.','Haz un dibujo rápido en un papel y no borres ni repases ninguna línea.']},
+{id:'mirar',n:'Una mirada más',sub:'Comprobar otra vez',vis:vStairs,
+idea:['{Comprobar} es mirar el papel, apretar otra vez o revisar la muda. Calma un momento, pero le dice a tu cabeza que *hacía falta*.','Y pasa algo raro: cuanto más miras, *menos te fías* de lo que viste. [Con una mirada basta]. A veces, con ninguna.'],
+f:['Con una mirada basta.','No necesito estar seguro para hacer lo siguiente.','Puede que quede algo, puede que no.'],
+c:[['Hugo mira cada tira de papel antes de tirarla.','e','Cada mirada le dice a su cabeza que *hacía falta mirar*. La siguiente duda llega antes.'],
+['Leo suelta la última tira en el váter sin mirarla.','s','Se queda con la duda y se levanta. *La duda baja sola* o se queda de fondo.'],
+['Marcos coge aire y aprieta fuerte, por si sale más.','e','Eso ya no es hacer de vientre: *es comprobar*. Y forzar deja la sensación de que aún queda algo.'],
+['Hugo suelta el aire y coge el papel cuando el cuerpo ya no empuja.','s','Si el cuerpo no empuja, *ha terminado*. No hace falta comprobarlo.'],
+['Leo revisa la muda antes de echarla al cesto, por si está manchada.','e','Revisar calma un momento y *pide revisar* en el siguiente cambio.'],
+['Marcos echa la muda al cesto sin mirarla.','s','Se salta una comprobación. *Una menos cuenta mucho.*'],
+['Hugo dice cuántas pasadas va a dar y no añade ninguna «por si acaso».','s','Lo decide antes y se levanta al llegar. *«Por si acaso» es la frase favorita del TOC.*']],
+q:[['Mira el papel otra vez, por si no está limpio.','Lo miro una vez más y ya.','No hace falta, lo he visto bien, seguro.','Puede que esté limpio, puede que no. No lo miro.'],
+['¿Y si queda algo? Aprieta otra vez.','Aprieto otra vez, por si acaso.','No queda nada, estoy segurísimo.','Si queda algo, ya avisará el cuerpo. Cojo el papel.']],
+r:['Escribe un mensaje a un amigo y envíalo sin releerlo.','Cierra la mochila una vez y sal de casa sin volver a abrirla.']},
+{id:'sucio',n:'Lo siento sucio',sub:'Lavarme o cambiarme otra vez',vis:vWave,
+idea:['El {asco} tarda más en irse que la suciedad. Lavar o cambiarte *otra vez* para quitarlo hace que vuelva antes.','[Limpio es haberte lavado una vez], no sentirte limpio. El asco se va solo, sin lavar más.'],
+f:['Limpio es limpio, aunque no lo sienta.','Me da asco y no repito.','El asco se va solo, sin lavar más.'],
+c:[['Hugo echa a lavar la sudadera que solo ha llevado una tarde.','e','No está sucia: *la siente sucia*. Cada lavado de más baja el listón de «sucio».'],
+['Leo se pone la sudadera de ayer, que no tiene manchas.','s','La llevó un día y no tiene manchas. *Eso es limpia, aunque la sienta sucia.*'],
+['Marcos se lava las manos subiendo el jabón hasta el codo.','e','Las manos quedan limpias en la muñeca. *Subir más es para el TOC.*'],
+['Hugo se lava las manos una vez, hasta la muñeca, y sale.','s','Un lavado normal. El asco se queda un rato y *se va solo*.'],
+['Leo se cambia de muda al llegar a casa, aunque se cambió por la mañana.','e','Cambiarse «por si acaso» *le da la razón al asco*.'],
+['Marcos llega de clase y merienda antes de ducharse.','s','Come sintiéndose sucio. *Y no pasa nada.*'],
+['Hugo se echa jabón una vez por zona y pasa a la siguiente.','s','*Con una vez queda limpio.* Lo demás es buscar la sensación.']],
+q:[['Esa sudadera está sucia. Cámbiate.','Me cambio y ya.','No está sucia, me la he puesto esta mañana, seguro.','La siento sucia y me la dejo puesta.'],
+['Las manos siguen sucias. Lávatelas otra vez.','Me las lavo otra vez.','Están limpias, me las he lavado bien, seguro.','Ya me las lavé una vez. No me las lavo más.']],
+r:['Ponte hoy la sudadera de ayer, si no tiene manchas, y llévala toda la tarde.','Al llegar de clase, merienda con la ropa que llevas, antes de cambiarte o ducharte.']},
+{id:'resolver',n:'Darle vueltas antes de seguir',sub:'Repasar algo en la cabeza',vis:()=>vLoop('lo repaso','casi lo cierro','otra vuelta'),
+idea:['Sientes que tienes que {dejarlo resuelto} antes de seguir: si contestaste mal, algo que hiciste hace tiempo. Repasarlo *parece pensar*, pero es un ritual que no se ve.','La duda se hace pequeña cuando [la dejas sin contestar y haces lo siguiente]: coger el papel, abrir el agua, apagar la luz.'],
+f:['Lo dejo sin contestar y hago lo siguiente.','Es el TOC. No lo resuelvo ahora.','Darle otra vuelta no lo cierra.'],
+c:[['Hugo no se levanta del váter hasta dejar resuelto lo que le ronda la cabeza.','e','Resolverlo «antes de seguir» *es el ritual*. Siempre aparece otro asunto.'],
+['Leo nota que está repasando algo, dice por dentro «es el TOC» y coge el papel.','s','Se pilla y coge el papel con el asunto a medias. *Eso es el entrenamiento.*'],
+['Marcos repasa una conversación de ayer para ver si contestó mal.','e','Repasar busca *un veredicto que no llega*. La culpa crece.'],
+['Hugo contestó mal en casa. Pide perdón una vez y sigue con su tarde.','s','Arregla lo que toca *una vez*. No lo convierte en un bucle.'],
+['Leo se acuesta repasando algo que hizo hace meses, hasta aclararlo.','e','El pasado *no se aclara repasándolo*. Solo se alarga la noche.'],
+['Marcos apaga la luz con el asunto sin resolver.','s','Se duerme con la duda sin contestar. *No hacía falta cerrarla hoy.*'],
+['Hugo se queda en la ducha sin abrir el agua, repasando algo.','e','Esperar a tener la cabeza en orden para empezar es *darle el mando al TOC*.']],
+q:[['Antes de levantarte, aclara si ayer contestaste mal.','Vale, lo pienso un poco más.','Ya está aclarado. A ver… sí, creo que sí.','No lo aclaro ahora. Cojo el papel.'],
+['Ayer te portaste mal con tu amigo. Repásalo entero.','Lo repaso entero para comprobarlo.','No me porté mal, tengo pruebas.','Puede que me portara mal. No lo repaso.']],
+r:['La próxima vez que te pilles repasando una conversación, di por dentro «es el TOC», levántate y cambia de habitación.','Si hoy te viene una culpa por algo que dijiste, di una vez «puede que sí, puede que no» y ponte a recoger la mesa o a preparar la mochila.']},
+{id:'deberia',n:'Debería sentirme mejor',sub:'Revisar si estoy tan bien como debería',vis:()=>vMeter('feliz del todo','bien a ratos'),
+idea:['Comparas cómo te sientes con cómo {«deberías»} sentirte: en vacaciones, en Navidad, después de pasarlo bien. *Preguntártelo estropea el momento.*','Nadie está feliz del todo, todo el rato. [No te pongas nota]: mira lo que tienes delante y sigue con eso.'],
+f:['Estoy como estoy. No me pongo nota.','Puedo pasarlo bien sin comprobarlo.','No tengo que sentirme perfecto.'],
+c:[['Hugo está con sus amigos y se pregunta si se lo está pasando lo bastante bien.','e','Preguntárselo *le saca del momento*. Y la respuesta nunca es «del todo».'],
+['Leo nota que hoy está regular y sale con sus amigos igual.','s','*No espera a sentirse perfecto* para hacer cosas. El ánimo va y viene.'],
+['Es Navidad y Marcos repasa por qué no se siente tan feliz como debería.','e','«Debería» es *el TOC pidiendo más*. Repasarlo lo hace más grande.'],
+['Hugo vuelve de una tarde buena y no se pregunta cuánto la ha disfrutado.','s','La deja como fue. *Una tarde buena no necesita nota.*'],
+['Leo se nota raro y se revisa por dentro para saber qué le pasa.','e','*Revisarse es comprobar.* Cuanto más se mira, más raro se nota.'],
+['Marcos se nota raro, dice por dentro «es el TOC» y sigue con la partida.','s','Sentirse raro pasa. *No hace falta saber por qué.*']],
+q:[['Hoy tendrías que estar feliz. ¿Por qué no lo estás?','Lo pienso hasta entenderlo.','Sí que estoy feliz, seguro, mira qué bien todo.','Estoy como estoy. No me pongo nota.'],
+['¿Seguro que te lo estás pasando bien?','Me reviso a ver cómo estoy.','Que sí, que me lo paso genial, seguro.','No me pongo nota. Sigo jugando.']],
+r:['La próxima vez que estés con amigos o jugando y te preguntes «¿lo estoy pasando bien?», no te contestes y mira lo que tienes delante.','Si hoy te notas raro, no busques por qué: haz lo siguiente que tocaba (merendar, la mochila, salir).']},
+{id:'pega',n:'Pensamientos que asustan',sub:'Una idea fea que no quiero',vis:()=>vLoop('salta un pensamiento','intento echarlo','vuelve más'),
+idea:['A veces salta un {pensamiento horrible} que no quieres. Le pasa a casi todo el mundo. *No es un deseo ni dice quién eres.*','Cuanto más lo empujas o lo discutes, más vuelve. [No le contestes ni lo tapes con otro]: sigue con lo que tenías entre manos y deja que esté, como un coche que pasa por la calle.'],
+f:['Es un pensamiento. No le contesto.','Pensarlo no es hacerlo.','Gracias, cabeza. A lo siguiente.'],
+c:[['A Hugo le salta de noche un pensamiento que le asusta y enciende la luz para aclararlo.','e','Aclararlo es *discutir con él*. Así aprende a volver cada noche.'],
+['Leo nota el pensamiento, no lo empuja y se da la vuelta en la cama.','s','No lo contesta ni lo tapa. *Sin respuesta, vuelve menos.*'],
+['Marcos piensa: «si lo he pensado, será que lo quiero».','e','Darle significado convierte un pensamiento normal en *una amenaza*.'],
+['Hugo piensa algo bueno para anular el pensamiento malo.','e','Anularlo *también es un ritual*: le dice a su cabeza que era peligroso.'],
+['A Leo le viene una imagen fea en clase y sigue copiando.','s','No hace nada con ella y sigue copiando. *Los pensamientos pasan solos.*'],
+['Marcos se pregunta si «permitió» el pensamiento y lo repasa.','e','*Nadie elige lo que le salta.* Repasar si lo permitió le da cuerda.'],
+['Hugo dice por dentro «gracias, cabeza» y sigue cenando.','s','Ni lo empuja ni lo discute. *Se queda sin fuerza.*']],
+q:[['Si lo has pensado, es que lo quieres.','Pienso algo bueno para borrarlo.','No, yo no soy así, nunca lo haría.','Es un pensamiento. No le contesto.'],
+['Ese pensamiento dice algo malo de ti.','Lo repaso hasta entender por qué lo pensé.','No dice nada malo, seguro, segurísimo.','Gracias, cabeza. Sigo con lo que hacía.']],
+r:['La próxima vez que te salte un pensamiento que no te gusta, di una vez «gracias, cabeza» y sigue con lo que tenías entre manos.','Si esta noche viene una idea fea, no enciendas la luz ni cojas el móvil: date la vuelta y déjala estar.']}
+];
+// ---- La ruta: cada etapa es Entiende → Reconoce → Practica ----
+const RIC=d=>`<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const RI={
+alarma:RIC('<path d="M8 17v7l5 0 11 7V10l-11 7z"/><path d="M29 15q4 5.5 0 11" stroke="var(--alarm)"/>'),
+bucle:RIC('<path d="M33 20a13 13 0 1 1-6-11"/><path d="M25 3l3 7-7 2" stroke="var(--alarm)"/>'),
+duda:RIC('<path d="M5 28c5 0 6-17 12-17s8 14 18 15"/><path d="M5 33h30" stroke="var(--you-ink)"/>'),
+discutir:RIC('<path d="M6 9h18v12H14l-5 4v-4H6z"/><path d="M28 17h6v11h-3v4l-5-4h-5" stroke="var(--alarm)"/>'),
+todavia:RIC('<rect x="4" y="15" width="32" height="10" rx="5"/><path d="M9 20h14" stroke="var(--you-ink)" stroke-width="4"/>'),
+mirar:RIC('<path d="M4 20c5-8 11-11 16-11s11 3 16 11c-5 8-11 11-16 11S9 28 4 20z"/><circle cx="20" cy="20" r="4.5" stroke="var(--alarm)"/>'),
+sucio:RIC('<path d="M20 5c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z"/><path d="M16 23a4 4 0 0 0 4 4" stroke="var(--alarm)"/>'),
+resolver:RIC('<path d="M8 16a13 13 0 0 1 23-4M32 24a13 13 0 0 1-23 4"/><path d="M31 5v7h-7" stroke="var(--alarm)"/><path d="M9 35v-7h7" stroke="var(--alarm)"/>'),
+pega:RIC('<path d="M12 26a8 8 0 0 1-1-15 9 9 0 0 1 17-1 7 7 0 0 1 1 14z"/><circle cx="11" cy="33" r="1.6" stroke="var(--alarm)"/><circle cx="16" cy="30.5" r="1" stroke="var(--alarm)"/>'),
+deberia:RIC('<circle cx="20" cy="20" r="14"/><path d="M14 17v1M26 17v1"/><path d="M14 25q6 3 12 0" stroke="var(--alarm)"/>')
+};
+function vToast(){
+return `<svg viewBox="0 0 340 206" role="img" aria-label="Una alarma de humo suena a tope por una tostada quemada: suena a incendio, pero no hay fuego">
+<path d="M16 20H324" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<rect x="214" y="20" width="72" height="22" rx="9" fill="var(--alarm)" stroke="var(--ink)" stroke-width="4"/>
+<circle cx="250" cy="43" r="5" fill="var(--ink)"/>
+<path d="M228 60q22 14 44 0M216 76q34 22 68 0M204 92q46 30 92 0" fill="none" stroke="var(--alarm)" stroke-width="5" stroke-linecap="round"/>
+<path d="M84 96c-9-11 9-16 0-29M120 96c-9-11 9-16 0-29" fill="none" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/>
+<path d="M72 124v-12a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v12M108 124v-12a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v12" fill="var(--ink)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+<rect x="54" y="122" width="96" height="46" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+<path d="M66 176h72" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+<circle cx="136" cy="145" r="4" fill="var(--alarm)"/>
+<text x="250" y="134" text-anchor="middle" class="t1">suena a incendio</text>
+<text x="102" y="198" text-anchor="middle" class="t1">solo es una tostada</text>
+</svg>`;
+}
+const UT='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 30H16a8 8 0 0 1 0-16h14" fill="none" stroke="var(--alarm)" stroke-width="4.4" stroke-linecap="round"/><path d="M24 7l7 7-7 7" fill="none" stroke="var(--alarm)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FW='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20h26" fill="none" stroke="var(--you)" stroke-width="4.4" stroke-linecap="round"/><path d="M24 11l9 9-9 9" fill="none" stroke="var(--you)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// Las tres formas de contestar, como gráfico de lectura
+function vPaths(){
+return `<div class="paths" role="img" aria-label="Hacer el ritual y discutir le dan fuerza al TOC; hacer lo siguiente se la quita">
+<p class="e">${UT}<span><b>Le hago caso</b>Hago el ritual. Vuelve más fuerte</span></p>
+<p class="e">${UT}<span><b>Discuto</b>Le doy razones. Pide otra prueba</span></p>
+<p class="s">${FW}<span><b>Hago lo siguiente</b>Sin contestarle. Se queda sin fuerza</span></p></div>`;
+}
+// Etapa 1: ¿es TOC o es un aviso real? ('f' | 'r')
+const AR=[
+['Hugo ya ha terminado en el váter, pero su cabeza dice «¿y si queda algo?».','f','En el cuerpo no hay nada nuevo: *solo la duda*. Es el TOC.'],
+['Leo se ha lavado las manos con jabón y las sigue sintiendo sucias.','f','Las manos están limpias. Lo que queda es *la sensación*, no la suciedad.'],
+['Marcos tiene fiebre y le duele mucho la tripa.','r','Eso es *el cuerpo avisando de verdad*. Se atiende y ya.']
+];
+const RT=[
+{id:'alarma',t:'Qué es el TOC',s:'Una alarma que salta sin fuego',
+learn:{h:'Una alarma que salta con una tostada',vis:vToast,p:['El *TOC* tiene dos partes. La {obsesión}: un pensamiento, una duda o una sensación que se cuela sin que la llames y te deja {malestar}. Y el {ritual}: lo que haces para quitártelo.','Funciona como una alarma de humo demasiado sensible: suena *igual de fuerte* con un incendio que con una tostada. Suena a peligro, pero *no hay fuego*. Y [se puede bajar].'],take:'Suena fuerte. No hay fuego.'},
+know:{kind:'ar'},
+act:{kind:'tip',h:'Tu práctica: ponle nombre',cu:'La próxima vez que esté en el baño y mi cabeza diga «¿y si…?» o «todavía no».',y:'Digo por dentro «es el TOC». Una vez.',c:'lo dije una vez por dentro.',b:'Me lo llevo'}},
+{id:'bucle',t:'El ciclo del TOC',s:'Por qué vuelve más fuerte',
+learn:{h:'Por qué vuelve más fuerte',vis:()=>loopSVG(-1),p:['Salta la {obsesión} y sube el {malestar}. No siempre es duda: a veces es *ansiedad*, a veces *asco*, a veces la sensación de que algo no está terminado.','*Hacerle caso* es hacer el {ritual}: mirar otra vez, esperar, repetir, repasar. Llega el *alivio*… y dura poco. La próxima vez el TOC salta *antes* y pide *más*.'],take:'El ritual de hoy es más TOC mañana.'},
+know:{kind:'sim'},act:{kind:'gesto'}},
+{id:'duda',t:'Con el malestar puesto',s:'No hace falta que baje',
+learn:{h:'No hace falta que el malestar baje',vis:salidaSVG,p:['Si no haces el ritual, el {malestar} (duda, ansiedad o asco) {sube}… y luego *baja solo* o se queda de fondo.','[Con el malestar puesto] quiere decir: *haces lo siguiente* (coger el papel, cerrar el grifo, salir del baño) aunque siga ahí. Como salir a la calle con el pelo mojado: molesta un rato y se seca solo.','Esto tiene nombre: *exposición con prevención de respuesta*. Es la terapia con más respaldo para el TOC.'],take:'No espero a que baje. Hago lo siguiente.'},
+know:{kind:'story'},act:{kind:'gesto',p:'La próxima vez que te toque tu gesto, hazlo *sin esperar a estar tranquilo*. Cuenta igual aunque el malestar siga ahí cuando termines.'}},
+{id:'discutir',t:'Discutir también le da fuerza',s:'Tres formas de contestarle',
+learn:{h:'Tres formas de contestarle',vis:vPaths,p:['{Hacer el ritual} le da fuerza al TOC. {Discutir} con él, también: es contestarle con razones («no, seguro que está bien…»). Es un ritual por dentro, y *siempre pide otra prueba*.','Lo que le quita fuerza es [no contestarle y hacer lo siguiente]. Si quieres decirle algo, *una frase corta, una vez*.'],take:'No le hago caso. No discuto. Hago lo siguiente.'},
+know:{kind:'q',from:[['todavia',0],['sucio',0]]},act:{kind:'gesto',frase:1,p:'Si el TOC te habla mientras haces tu gesto, contéstale *solo con una frase corta, una vez*. Sin razones.'}},
+...['todavia','mirar','sucio','resolver','pega','deberia'].map(id=>{const p=PAT.find(x=>x.id===id);return {id:'p_'+id,pat:id,t:p.n,s:p.sub,learn:{h:p.n,vis:p.vis,p:p.idea,take:p.f[0]},know:{kind:'pat'},act:{kind:'gesto',reto:1}}})
+];
+// Duelos: repaso mezclado al final de cada zona. El TOC habla y él contesta
+const DU=[
+{id:'d1',duel:1,after:'discutir',t:'Duelo 1',s:'El TOC habla. Tú contestas.',q:[['mirar',0],['mirar',1],['todavia',1]]},
+{id:'d2',duel:1,after:'p_sucio',t:'Duelo 2',s:'Sus disfraces del baño, mezclados.',q:[['todavia',0],['mirar',0],['sucio',0],['sucio',1]]},
+{id:'d3',duel:1,after:'p_deberia',t:'Duelo final',s:'Sus disfraces de la cabeza, mezclados.',q:[['resolver',0],['pega',0],['pega',1],['deberia',1]]}];
+DU.forEach(d=>{RT.splice(RT.findIndex(s=>s.id===d.after)+1,0,d);RI[d.id]=RIC('<path d="M8 17v7h5l11 7V10l-11 7z" stroke="var(--alarm)"/><path d="M29 14l5-4M30 20h6M29 26l5 4"/>')});
+const IDEAS=RT.filter(s=>!s.duel);
+const MECH=['alarma','bucle','duda','discutir'];
+const ZN=[{t:'Cómo funciona el TOC',ids:['alarma','bucle','duda','discutir','d1']},{t:'Sus disfraces en el baño',ids:['p_todavia','p_mirar','p_sucio','d2']},{t:'Sus disfraces en la cabeza',ids:['p_resolver','p_pega','p_deberia','d3']}];
+// El mapa del mecanismo: se completa pieza a pieza con las cuatro primeras etapas
+function vMap(){
+const lk=n=>`<p class="lk">Pieza ${n}</p>`;
+return `<div class="mmap" role="img" aria-label="El ciclo del TOC, con las piezas que llevas">
+${isDone('alarma')?`<p class="mm-top">${MEG(2)}<span><b>Salta la obsesión</b>Una duda, una imagen o una sensación</span></p><p class="mm-mid">Sube el malestar: ansiedad, asco o «todavía no»</p>`:lk(1)}
+<div class="mm-cols"><div class="paths">
+${isDone('bucle')?'<p class="e"><span><b>Le hago caso</b>Hago el ritual</span></p>':lk(2)}
+${isDone('discutir')?'<p class="e"><span><b>Discuto</b>Ritual por dentro</span></p>':lk(4)}
+${isDone('bucle')?'<p class="e end">Alivio corto. Vuelve más fuerte.</p>':''}
+</div><div class="paths">
+${isDone('duda')?'<p class="s"><span><b>Hago lo siguiente</b>Sin ritual</span></p><p class="s"><span>El malestar sube y baja solo</span></p><p class="s end">El TOC pierde fuerza.</p>':lk(3)}
+</div></div></div>`;
+}
+RT.forEach(s=>{if(s.pat)RI[s.id]=RI[s.pat]});
+const RTM=Object.fromEntries(RT.map(s=>[s.id,s]));
+// Versión corta: cuatro ideas, una pantalla cada una (dibujo + una frase)
+const ID4=[
+{id:'alarma',t:'Una falsa alarma',vis:vToast,p:'El TOC es una [alarma demasiado sensible]: suena a peligro por una tostada.',take:'Suena fuerte. No hay fuego.'},
+{id:'bucle',t:'Un círculo que engorda',vis:()=>loopSVG(-1),p:'Te salta un {pensamiento pesado}, lo pasas mal y haces el {ritual} para quitártelo. Alivia un momento… y *vuelve más fuerte*.',take:'El ritual de hoy es más TOC mañana.',play:['simGo','Jugar: ¿le haces caso?']},
+{id:'duda',t:'El mal rato se pasa solo',vis:salidaSVG,p:'Si no haces el ritual, el {mal rato} sube… y luego *baja solo*. No hay que esperar a estar tranquilo.',take:'No espero a que baje. Hago lo siguiente.',play:['story','Ver la historia de Hugo']},
+{id:'discutir',t:'Con el TOC no se discute',vis:vPaths,p:'Darle razones también le da fuerza: *siempre pide otra prueba*.',take:'No le hago caso. No discuto. Hago lo siguiente.',play:['duelGo','Jugar: duelo de respuestas']}];
+const IDM=Object.fromEntries(ID4.map(d=>[d.id,d]));
+// Frases para llevar que no dependen de un patrón (etapa 4)
+const FRASES=['Puede que sí, puede que no.','Es el TOC. A lo siguiente.','No discuto. A lo siguiente.'];
+const PT=Object.fromEntries(PAT.map(p=>[p.id,p]));
+const TH=[0,2,6,12];
+const G=()=>{if(!store.g||typeof store.g!=='object')store.g={r:0,last:'',p:{},reto:null};const g=store.g;g.p=g.p||{};g.seen=g.seen||{};g.r=g.r||0;return g};
+// Lo guardado con los patrones de versiones anteriores pasa a los de ahora
+(function(){if(!store.g||typeof store.g!=='object')return;const g=G();const M={casi:'todavia',seguro:'mirar',asco:'sucio',culpa:'resolver',invis:'resolver'};let ch=false;
+for(const k in M){if(k in g.p){if(g.p[k]>0)g.p[M[k]]=Math.max(g.p[M[k]]||0,g.p[k]);delete g.p[k];ch=true}}
+Object.keys(g.p).forEach(k=>{if(!PT[k]){delete g.p[k];ch=true}});
+if(ch)g.seen={};
+if(g.reto&&!(PT[g.reto.p]&&PT[g.reto.p].r[g.reto.i])){g.reto=null;ch=true}
+if(ch)save()})();
+const pts=id=>G().p[id]||0;
+const lvl=n=>n>=TH[3]?3:n>=TH[2]?2:n>=TH[1]?1:0;
+const doneToday=()=>G().last===td();
+const sug=()=>{const g=G();return PAT.map((p,i)=>[pts(p.id),((i-g.r)%PAT.length+PAT.length)%PAT.length,p.id]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0][2]};
+const arcD=(a0,a1)=>{const r=15,c=20,p=a=>[c+r*Math.cos(a*Math.PI/180),c+r*Math.sin(a*Math.PI/180)];const s=p(a0),e=p(a1);return `M${s[0].toFixed(1)} ${s[1].toFixed(1)} A${r} ${r} 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}`};
+const ring=n=>{const L=lvl(n);return `<svg viewBox="0 0 40 40" aria-hidden="true">${[0,1,2].map(i=>`<path d="${arcD(-90+i*120+13,-90+i*120+107)}" fill="none" stroke="${i<L?'var(--you)':'var(--line)'}" stroke-width="6" stroke-linecap="round"/>`).join('')}</svg>`};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Texto con énfasis: *negrita* · {lo del TOC} · [lo tuyo]
+const fmt=s=>esc(s).replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/\{([^}]+)\}/g,'<b class="al">$1</b>').replace(/\[([^\]]+)\]/g,'<b class="yo">$1</b>');
+// La ruta
+const rtS=()=>{if(!store.rt||typeof store.rt!=='object')store.rt={done:{},last:''};store.rt.done=store.rt.done||{};return store.rt};
+const isDone=id=>!!rtS().done[id];
+const nextSt=()=>RT.find(s=>!isDone(s.id))||null;
+const doneN=()=>RT.filter(s=>isDone(s.id)).length;
+// Ritmo: una etapa, un día de descanso y la siguiente
+const dgap=a=>{if(!a||!/^\d{4}-\d\d-\d\d$/.test(a))return 99;const p=s=>{const q=s.split('-').map(Number);return Date.UTC(q[0],q[1]-1,q[2])};return Math.round((p(td())-p(a))/864e5)};
+const lastSt=()=>{const r=rtS();const l=RTM[r.lastId];if(l&&!l.duel&&isDone(l.id))return l;const d=IDEAS.filter(s=>isDone(s.id));return d.length?d[d.length-1]:null};
+// Juego sin castigos: niveles que solo suben, piezas del mapa y disfraces que se descubren
+const ideasN=()=>IDEAS.filter(s=>isDone(s.id)).length;
+const xp=()=>10*ideasN()+12*DU.filter(d=>isDone(d.id)).length+Object.values(G().p).reduce((a,b)=>a+(+b||0),0);
+const LV=[[0,'La oigo'],[20,'La reconozco'],[45,'Sé cómo se alimenta'],[80,'No le contesto'],[130,'Hago lo siguiente'],[200,'Mando yo']];
+const lv=()=>{const x=xp();let i=0;while(i+1<LV.length&&x>=LV[i+1][0])i++;const a=LV[i][0],b=i+1<LV.length?LV[i+1][0]:a;return {n:i+1,t:LV[i][1],pct:b>a?Math.round((x-a)/(b-a)*100):100}};
+const patSt=()=>IDEAS.filter(s=>s.pat);
+
+let S={screen:'home',stack:[]};
+const btn=(a,label,cls='',x)=>`<button class="btn ${cls}" data-a="${a}"${x!==undefined?` data-x="${esc(x)}"`:''}>${label}</button>`;
+const link=(a,label,x)=>`<button class="link" data-a="${a}"${x!==undefined?` data-x="${esc(x)}"`:''}>${label}</button>`;
+const dock=(inner,cls='')=>`<div class="dock ${cls}">${inner}</div>`;
+const rcard=(a,ic,label,sub,x)=>`<button class="rcard" data-a="${a}"${x!==undefined?` data-x="${esc(x)}"`:''}>${ic}<span>${label}${sub?`<small>${sub}</small>`:''}</span>${GO}</button>`;
+const step=()=>store.step&&P[store.step.pid]?store.step:null;
+const momL=id=>(MOM.find(m=>m.id===id)||{}).l||'';
+// Presentación: tres pantallas, una sola vez (se puede saltar y volver a ver desde Extras)
+const INTRO=[
+{k:'toc',h:'El que insiste no eres tú',p:'Es el TOC. Grita, suena urgente y pide «una vez más». Pero no manda.'},
+{k:'plan',h:'Se empieza por algo pequeño',p:'Eliges un gesto y lo haces las próximas cinco veces que te toque. '+cx('Con cada una, pierde volumen.','Con cada una, se desenreda un poco.')},
+{k:'tuyo',h:'Aquí mandas tú',yes:[WATCH?['Tu padre ve tus marcas','El gesto que llevas y las veces que lo haces. Nada más.']:['Es privado','Lo que marques no sale de este aparato.'],['Es rápido','Abres, marcas y cierras.'],['Sin notas ni rachas','Vas a tu ritmo.']]}
+];
+const SCN1='<svg viewBox="0 18 320 150" aria-hidden="true"><circle cx="54.0" cy="152.0" r="5.5" fill="var(--ink)"/><circle cx="73.8" cy="125.3" r="6.8" fill="var(--ink)"/><circle cx="98.6" cy="101.6" r="8.1" fill="var(--ink)"/><circle cx="128.5" cy="81.5" r="9.4" fill="var(--ink)"/><circle cx="161.4" cy="66.7" r="10.7" fill="var(--ink)"/><circle cx="198.9" cy="56.5" r="12.0" fill="var(--ink)"/><path d="M236 22l32 28-32 28" fill="none" stroke="var(--spray)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// El gesto en tres viñetas: el momento (naranja, lo del TOC) → lo que hago (azul, lo mío) → cuándo cuenta
+const rows=(cu,y,c,ic)=>`<ol class="plan3"><li class="p-when"><span class="p-ic" aria-hidden="true">${ic||IC.nose}</span><div><small>El momento</small><p>${esc(cu)}</p></div></li><li class="p-do"><span class="p-ic" aria-hidden="true">${ARW}</span><div><small>Lo que hago</small><p>${esc(y)}</p></div></li><li class="p-ok"><span class="p-ic" aria-hidden="true">${I.check}</span><div><small>Cuenta si…</small><p>${esc(c)}</p></div></li></ol>`;
+const prow=(p,mini)=>rows(p.cu,mini?p.mi:p.y,mini&&p.mc?p.mc:p.c,IC[p.m[0]]);
+const reps=pid=>(store.reps&&store.reps[pid])||0;
+const veces=n=>`${n} ${n===1?'vez':'veces'}`;
+// Un gesto se mantiene las próximas cinco veces que toque exponerse (no va por días)
+const GOAL=5;
+const dn=()=>{const s=step();return s?Math.min(GOAL,s.n||0):0};
+const week=(n,nu)=>`<div class="week" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i class="${i<n?'on':i===n?'nx':''}${nu&&i===n-1?' new':''}">${i<n?I.check:''}</i>`).join('')}</div>`;
+const notif=(t,h)=>`<div class="notif"><span class="av" aria-hidden="true">P</span><span><b>Pedro</b>${t}</span><i>${h}</i></div>`;
+const EVI='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 29h26" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="23" r="3" fill="var(--you)"/><circle cx="15" cy="18" r="3" fill="var(--you)"/><circle cx="22" cy="13" r="3" fill="var(--you)"/><path d="M24 5l7 5-6 6" fill="none" stroke="var(--spray)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SAY0={sentado:'«No te levantes todavía, por si queda algo.»',papel:'«Una pasada más, por si no estás limpio.»',acabar:'«Lávate las manos otra vez, por si siguen sucias.»',ducha:'«Enjabónate otra vez, por si no has quedado limpio.»',ropa:'«Esa ropa está sucia. Cámbiate.»',dudas:'«Dale otra vuelta, por si lo hiciste mal.»',nose:'«Hazlo otra vez, por si no ha quedado bien.»'};
+// ¿Le haces caso?: dónde estás · qué te ordena el TOC · qué es hacerle caso · qué es hacer lo siguiente
+const SIM=[
+['Has terminado en el váter.','Todavía no te levantes. Espera un poco más.','Me quedo sentado','Cojo el papel'],
+['Ya has dado las pasadas de papel que dijiste.','¿Y si no estás limpio? Da una pasada más.','Doy una pasada más','Me levanto'],
+['Vas a soltar el papel en el váter.','Mira el papel antes de soltarlo, por si acaso.','Lo miro','Lo suelto sin mirar'],
+['Te has lavado las manos una vez.','Siguen sucias. Lávatelas otra vez.','Me las lavo otra vez','Me seco y salgo'],
+['En la ducha, ya te has enjabonado y aclarado.','No has quedado limpio. Enjabónate otra vez.','Me enjabono otra vez','Cierro el grifo'],
+['Vas a ponerte la sudadera de ayer, que no tiene manchas.','Esa sudadera está sucia. Coge otra.','Cojo otra','Me pongo esa']
+];
+const SH=SIM.map(r=>r[1]);
+// Cómo se juega: una pantalla antes de cada juego
+const GAME={
+sim:{t:'¿Le haces caso?',art:()=>MEG(3,'a'),go:'Jugar',steps:[['Seis momentos','El váter, las manos, la ducha, la ropa. En cada uno el TOC te da una orden.'],['Tú eliges qué haces','Hacerle caso o hacer lo siguiente. Cada botón dice qué es en ese momento.'],['Mira las dos barras','La naranja es su fuerza. La azul, la tuya.']]},
+duel:{t:'Duelo de respuestas',art:()=>IDI.discutir,go:'Empezar el duelo',steps:[['El TOC te suelta cuatro frases','Una detrás de otra.'],['Eliges una respuesta de tres','Dos le dan fuerza: hacerle caso y discutir con él.'],['Solo una se la quita','Cada vez que la encuentras, su barra baja.']]},
+story:{t:'La historia de Hugo',art:()=>I.story,go:'Empezar',steps:[['Hugo ha quedado y se atasca','Lees lo que le pasa.'],['En un momento eliges tú por él','Una sola decisión.'],['Ves qué pasa después','Y cómo se sale.']]}
+};
+const rules=g=>{const d=GAME[g];return `<span class="scn wide ra" aria-hidden="true">${d.art()}</span><p class="eyebrow">Cómo se juega</p><h1>${d.t}</h1><ol class="how3">${d.steps.map(s=>`<li><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('')}</ol>${dock(btn('gstart',d.go))}`};
+const six=n=>Array.from({length:6},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+const SFB={e:['e','Le has hecho caso: se calma un momento… y vuelve con más fuerza.'],s:['s','Has hecho lo siguiente: él sigue ahí un rato y tu fuerza sube.'],sd:['s','Has hecho lo siguiente otra vez: sin caso, su fuerza baja. La tuya sube.']};
+const QTAG={o:'Le haces caso',d:'Discutes',s:'Le quitas fuerza'};
+const QWHY={o:'Calma un momento y le enseña a *pedir más*.',d:'Parece plantarle cara, pero es *seguirle el juego*: siempre pide otra prueba.',s:'Ni haces lo que pide ni le das razones. *Se queda sin fuerza*, aunque siga sonando un rato.'};
+const QI={o:1,d:2,s:3};
+const MS={1:'1 de 5. La primera es la que más cuesta.',3:'3 de 5. Más de la mitad.',4:'4 de 5. Queda una.',5:'5 de 5. Gesto conseguido.'};
+const newPhr=(pid,L)=>{const f=PT[pid].f[L-1];return `<section class="cardw you"><p class="lab">Frase nueva de ${PT[pid].n}</p><p class="key">«${esc(f)}»</p>${step()?`<button class="link" data-a="usePhr" data-x="${esc(f)}">${store.phrase===f?'La llevas en tu gesto':'Llevarla en mi gesto'}</button>`:''}</section>`};
+function cands(mom,mot){const pool=PR.filter(p=>p.m.includes(mom));const sc=p=>{const i=p.mo.indexOf(mot);return i<0?99:i};const srt=pool.slice().sort((a,b)=>sc(a)-sc(b));const hit=srt.filter(p=>sc(p)<99).length;return srt.slice(0,Math.min(3,Math.max(2,hit))).map(p=>p.id)}
+// Tres escenas y una respuesta de un patrón, sin repetir hasta agotarlas
+function patCards(pid){const g=G();const p=PT[pid];
+const take=(t,n)=>{let idx=p[t].map((_,i)=>i).filter(i=>!g.seen[pid+':'+t+':'+i]);if(idx.length<n){p[t].forEach((_,i)=>delete g.seen[pid+':'+t+':'+i]);idx=p[t].map((_,i)=>i)}return shuffle(idx).slice(0,n).map(i=>({k:t,pid,i}))};
+return [...take('c',2),...take('q',1)]}
+const mkRd=(cards,extra)=>({cards,k:0,a:[],ord:cards.map(c=>c.k==='q'?shuffle(['o','d','s']):null),...(extra||{})});
+const scene=t=>{const k=/papel|tira|pasada/.test(t)?'papel':/ducha|jab[oó]n|grifo|agua/.test(t)?'ducha':/sudadera|ropa|muda|cesto|merienda/.test(t)?'ropa':/manos/.test(t)?'acabar':/sentado|v[aá]ter|aprieta|aire/.test(t)?'sentado':'dudas';return `<span class="scn" aria-hidden="true">${IC[k]}</span>`};
+const newSim=()=>({t:0,s:3,ps:3,f:0,c:0,e:0,r:'',ph:'ask'});
+const inEt=()=>!!(S.et&&!S.et.review&&['etLearn','pause','round','sim','story','etAct'].includes(S.screen));
+const trio=()=>`<div class="trio" aria-label="Cada etapa tiene tres partes"><span><b>1</b>Entiende</span><span><b>2</b>Reconoce</span><span><b>3</b>Practica</span></div>`;
+function retoBox(){
+const g=G();if(!g.reto||!PT[g.reto.p])return '';
+return `<section class="cardw" aria-label="Tu práctica"><p class="lab">Práctica de «${esc(PT[g.reto.p].n.replace(/[«»]/g,''))}»</p><p>${esc(PT[g.reto.p].r[g.reto.i])}</p><div class="two">${btn('retoDrop','Hoy no','sm ghost')}${btn('retoDone','Lo hice','sm')}</div></section>`;
+}
+function gestoCard(){
+const s=step();if(!s)return '';const p=P[s.pid];const n=dn();const mini=s.size==='mini';
+return `<section class="hero" aria-label="Mi gesto"><span class="hic" aria-hidden="true">${IC[p.m[0]]||''}</span><p class="lab">Mi gesto${mini?', versión pequeña':''}</p>
+<p class="plan">${esc(p.t)}</p>
+<p class="what">${esc(mini?p.mi:p.y)}</p>
+${store.phrase?`<p class="phr">Mi frase: «${esc(store.phrase)}»</p>`:''}
+${week(n,S.just)}<p class="wk">${n>=GOAL?`${GOAL} de ${GOAL}. Conseguido`:`${n} de ${GOAL} veces`}</p>
+${n>=GOAL?btn('moments','Elegir el siguiente','onyou')+link('again','Otras cinco con este'):btn('tried','Lo hice','onyou')+link('myStep','Ver cuándo y qué cuenta')}</section>`;
+}
+const V={
+home(){
+const s=step();const n=dn();
+const say=!s?'«Aquí mando yo… de momento.»':[SAY0[((P[s.pid]||{}).m||[])[0]]||SAY0.nose,'«Eh, que no me has hecho caso.»','«Antes me escuchabas más…»','«¿Hola? ¿Hay alguien?»','«Ya casi ni grito.»','«Zzz…»'][n];
+const sz=!s?5:5-n;const who=mote();
+const toc=`<div class="tocbox" data-size="${sz}"><span class="toc" style="--k:${sz}">${MEG(sz>3?3:sz>1?2:sz?1:0,sz===0?'z':sz>3?'a':'n')}</span><p class="bub"><small>${esc(who.charAt(0).toUpperCase()+who.slice(1))} dice</small>${say}</p></div>`;
+const gesto=s?gestoCard():`<section class="hero" aria-label="Elige tu gesto"><p class="lab">Empieza aquí</p><p class="plan">Elige tu gesto</p><p class="what">Un cambio pequeño y concreto. Lo haces las próximas cinco veces que te toque.</p>${btn('moments','Elegir mi gesto','onyou')}</section>`;
+const extra=S.newPhr?newPhr(S.newPhr[0],S.newPhr[1]):'';
+const marks=Math.max((store.log||[]).filter(x=>x.e==='mark').length,Object.values(store.reps||{}).reduce((a,b)=>a+b,0));const w=store.wins||0;
+const evo=s||marks?`<div class="evorow">${rcard('evoGo',EVI,'Mi evolución',`${marks} ${marks===1?'vez hecha':'veces hechas'}${w?' · '+w+(w===1?' gesto conseguido':' gestos conseguidos'):''}`)}</div>`:'';
+const inst=HOSTED&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?`<p class="demo inst"><b>Ponla en la pantalla de inicio.</b> Toca el botón de compartir de Safari y elige «Añadir a pantalla de inicio». Así se abre como una app y no se pierde lo guardado.</p>`:'';
+return `<h1 class="vh">Inicio</h1>${inst}${toc}${gesto}${evo}${extra}${retoBox()}
+<h2>Cómo funciona ${esc(who)}<small>Cuatro ideas cortas, por si quieres entenderlo.${s?'':' No hacen falta para empezar.'}</small></h2><div class="ideas">${ID4.map(d=>`<button class="idea${isDone(d.id)?' seen':''}" data-a="idea" data-x="${d.id}">${IDI[d.id]||''}<span>${d.t}</span>${isDone(d.id)?`<i class="idn" role="img" aria-label="Vista">${I.check}</i>`:''}</button>`).join('')}</div>`;
+},
+idea(){
+const d=IDM[S.idea];
+return `<p class="eyebrow">Idea ${ID4.indexOf(d)+1} de 4</p><h1>${d.t}</h1><figure class="pic">${d.vis()}</figure>
+<p class="lp big">${fmt(d.p)}</p><div class="take"><span>Para llevar</span>${esc(d.take)}</div>
+${dock(btn('ideaOk','Entendido')+(d.play?link(d.play[0],d.play[1]):''))}`;
+},
+dend(){
+const r=S.rd;const N=r.cards.length;const left=N-r.ok;
+return `<div class="quiet"><i class="orb" aria-hidden="true"></i><span class="toc" style="--k:${left+1}">${MEG(left>2?3:left?1:0,left===0?'z':left>2?'a':'n')}</span><h1 class="q-h">Le quitaste fuerza ${r.ok} de ${N} veces</h1><p class="q-phr sm">No le hago caso. No discuto. Hago lo siguiente.</p></div>
+${dock(btn('duelGo','Otro duelo')+link('exit','Volver'))}`;
+},
+ruta(){
+const nx=nextSt();
+return `<h1>El mapa</h1><p class="lede">Una etapa, un día de descanso y la siguiente. A tu ritmo.</p>
+${ZN.map((z,zi)=>`<h2 class="zn"><small>Zona ${zi+1}</small>${z.t}</h2><div class="gmap">${z.ids.map((id,i)=>{const st=RTM[id],d=isDone(id),cur=nx&&nx.id===id;return `<button class="nd${d?' done':cur?' cur':''}${st.duel?' du':''}" style="--o:${[0,1,1.6,1,.2][i%5]}" data-a="etGo" data-x="${id}"><span class="nd-c">${d?I.check:RI[id]||''}</span><span class="nd-t">${st.t}<small>${cur?'Te toca':st.s}</small></span></button>`}).join('')}</div>`).join('')}`;
+},
+etLearn(){
+const st=RTM[S.et.id];const L=st.learn;
+return `<p class="eyebrow">Etapa ${IDEAS.indexOf(st)+1} de ${IDEAS.length}${st.pat?`. Disfraz ${patSt().indexOf(st)+1} de ${PAT.length}`:''}</p><h1>${L.h}</h1>
+<figure class="pic">${L.vis()}</figure>
+${L.p.map(t=>`<p class="lp">${fmt(t)}</p>`).join('')}
+${S.et.review?`<div class="take"><span>Para llevar</span>${esc(L.take)}</div>`:''}
+${dock(S.et.review?btn('back','Vale'):btn('etPause','Lo tengo'))}`;
+},
+pause(){
+const st=RTM[S.et.id];
+return `<div class="quiet"><i class="orb" aria-hidden="true"></i><p class="q-lab">Quédate con esto</p><h1 class="q-phr">${esc(st.learn.take)}</h1><p class="q-sub">Léela despacio. Sin prisa.</p></div>
+${dock(btn('etKnow','Seguir'))}`;
+},
+etEnd(){
+const e=S.end;const st=RTM[e.id];const nx=nextSt();const L=lv();
+const got=st.duel?`Le quitaste fuerza ${e.duel.ok} de ${e.duel.n} veces`:st.pat?`Disfraz ${patSt().filter(s=>isDone(s.id)).length} de ${PAT.length} descubierto`:`Pieza ${MECH.filter(isDone).length} de 4 del mapa`;
+return `<div class="quiet"><i class="orb" aria-hidden="true"></i><span class="endok" aria-hidden="true">${I.check}</span><h1 class="q-h">${st.duel?'Duelo terminado':'Ya está por hoy'}</h1>${st.duel?'':`<p class="q-phr sm">${esc(st.learn.take)}</p>`}
+<p class="got">${got}</p>${L.n>e.lv0?`<p class="got up">Nivel ${L.n}: ${L.t}</p>`:''}
+<p class="q-sub">${nx?(st.duel?`Mañana: ${nx.t}.`:`Mañana, descanso. Después: ${nx.t}.`):'Mapa completo. Desde mañana, repaso cuando te apetezca.'}</p>${e.reto?'<p class="q-sub">Tu práctica te espera en Inicio.</p>':''}</div>
+${dock(btn('endOk','Cerrar'))}`;
+},
+recall(){
+const st=lastSt();
+return `<div class="quiet"><i class="orb" aria-hidden="true"></i><p class="q-lab">${esc(st.t)}</p>${S.rcShown?`<h1 class="q-phr">${esc(st.learn.take)}</h1>`:'<h1 class="q-h">¿Cuál era la frase?</h1><p class="q-sub">Piénsala un momento antes de verla.</p>'}</div>
+${dock(S.rcShown?btn('recallOk','Vale'):btn('recallShow','Verla'))}`;
+},
+round(){
+const r=S.rd;
+if(S.rules&&r.duel)return rules('duel');
+if(r.intro){const p0=PT[r.pid];return `<p class="eyebrow">Repaso de hoy</p><h1>${p0.n}</h1><figure class="pic">${p0.vis()}</figure>${p0.idea.map(t=>`<p class="lp">${fmt(t)}</p>`).join('')}${dock(btn('rstart','Empezar'))}`}
+const cd=r.cards[r.k];const a=r.a[r.k];const fb=a!==undefined;
+const nx=btn('rnext',r.k+1<r.cards.length||S.et?'Seguir':'Terminar');
+if(cd.k==='ar'){const c=AR[cd.i];const real=c[1]==='r';
+return `<div class="stage"><p class="eyebrow">¿Es TOC o es un aviso real?</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p></div>
+${dock(btn('ans','Es TOC','eng','f')+btn('ans','Aviso real','ghost','r'),'two')}`+(fb?`<!--O--><div class="sheet ${real?'n':'e'}" role="status"><p class="verdict">${real?'Aviso real':'Es TOC'}</p><p class="why">${fmt(c[2])}</p>${a===c[1]?'':`<p class="small">Habías puesto «${a==='f'?'Es TOC':'Aviso real'}».</p>`}${nx}</div>`:'')}
+const p=PT[cd.pid];
+if(cd.k==='c'){const c=p.c[cd.i];
+return `<div class="stage"><p class="eyebrow">${p.n}</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p>
+<p class="ask">¿Le da fuerza ${esc(aMote())} o se la quita?</p>${!store.hc&&!fb?'<p class="small"><b>Le da fuerza</b>: hace el ritual o se pone a discutir. <b>Le quita fuerza</b>: hace lo siguiente aunque el malestar siga ahí. No hay nota.</p>':''}</div>
+${dock(btn('ans','Le da fuerza','eng','e')+btn('ans','Le quita fuerza','sue','s'),'two')}`+(fb?`<!--O--><div class="sheet ${c[1]}" role="status"><p class="verdict">${c[1]==='e'?'Le da fuerza':'Le quita fuerza'}</p><p class="why">${fmt(c[2])}</p>${a===c[1]?'':`<p class="small">Habías puesto «${a==='e'?'Le da fuerza':'Le quita fuerza'}».</p>`}${nx}</div>`:'')}
+const q=p.q[cd.i];const N=r.cards.length;
+const du=r.duel?`<div class="mt du"><p><span>Fuerza ${esc(deMote())}</span><span>${N-r.ok} de ${N}</span></p><div style="grid-template-columns:repeat(${N},minmax(0,1fr))">${r.cards.map((_,i)=>`<i class="${i<N-r.ok?'on':''}"></i>`).join('')}</div></div>`:'';
+return `<div class="stage"><p class="eyebrow">${r.duel?`Frase ${r.k+1} de ${N}`:p.n}</p>${du}${alarm(q[0])}
+</div>
+${dock('<p class="ask">¿Qué le contestas?</p>'+r.ord[r.k].map(k=>`<button class="opt" data-a="ans" data-x="${k}">«${esc(q[QI[k]])}»</button>`).join(''),'stack')}`+(fb?`<!--O--><div class="sheet ${a==='s'?'s':'e'}" role="status"><p class="verdict">${QTAG[a]}</p><p class="why">${fmt(QWHY[a])}</p>${a==='s'?'':`<p class="alt"><span>La que le quita fuerza</span>«${esc(q[3])}»</p>`}${nx}</div>`:'');
+},
+rend(){
+const pid=S.rd.pid;const L=lvl(pts(pid));const [rp,ri]=S.rd.reto;
+return `<h1>Tarjetas hechas</h1><p class="lede">Cuando quieras, otras tres.</p>
+${L>S.rd.pre?newPhr(pid,L):''}
+<section class="cardw"><p class="lab">Una práctica, si quieres</p><p class="key">${esc(PT[rp].r[ri])}</p></section>
+${dock(btn('retoSkip','Hoy no','ghost')+btn('retoTake','Me lo llevo'),'two')}`;
+},
+etAct(){
+const st=RTM[S.et.id];const s=step();const a=st.act;
+const mark='<p class="small">Cuando lo hagas, márcalo en Inicio con «Lo hice».</p>';
+if(a.kind==='tip')return `<h1>${a.h}</h1><div class="howb">${rows(a.cu,a.y,a.c)}</div><p class="small note">Hoy solo es eso. Todavía no hay que cambiar nada.</p>${dock(btn('etDone',a.b))}`;
+if(a.reto){const reto=PT[st.pat].r[S.et.reto];
+return `<h1>Tu práctica</h1><p class="lp">${fmt('*Una vez*, hoy o cuando te pase. Fuera del baño.')}</p>
+<section class="cardw you"><p class="lab">Práctica de «${esc(st.t.replace(/[«»]/g,''))}»</p><p class="key">${esc(reto)}</p>${mark}</section>
+${s?`<p class="small note">Tu gesto sigue igual: ${dn()} de ${GOAL}.</p>`:`<p class="small note">Aún no tienes gesto. ${link('moments','Elegir mi gesto')}</p>`}
+${dock(btn('etDone','Hoy no','ghost')+btn('etDone','Me lo llevo','','reto'),'two')}`}
+if(!s)return `<h1>Elige un gesto</h1><p class="lp">${fmt('Un gesto es [un cambio pequeño y concreto]: en un momento exacto, haces otra cosa en vez del ritual que te pide el TOC.')}</p>
+<section class="cardw">${week(0)}<p class="small">Lo practicas las próximas cinco veces que te toque. No va por días: si hoy no toca, no se pierde nada.</p></section>
+${dock(btn('moments','Elegir mi gesto')+link('etDone','Lo elijo otro día'))}`;
+const p=P[s.pid];
+return `<h1>Tu gesto</h1>${a.p?`<p class="lp">${fmt(a.p)}</p>`:''}
+<section class="cardw you"><p class="lab">${esc(p.t)}, ${dn()} de ${GOAL}</p>${prow(p,s.size==='mini')}${mark}</section>
+${a.frase?`<h2>Elige tu frase</h2><div class="opts">${FRASES.map(f=>`<button class="opt${store.phrase===f?' you':''}" data-a="usePhr" data-x="${esc(f)}" aria-pressed="${store.phrase===f}">«${esc(f)}»${store.phrase===f?'<small>La llevas en tu gesto</small>':''}</button>`).join('')}</div>`:''}
+${dock(btn('etDone','Terminar la etapa'))}`;
+},
+myStep(){
+const s=step();if(!s)return V.home();const p=P[s.pid];const mini=s.size==='mini';
+return `<p class="eyebrow">Mi gesto</p><h1>${esc(p.t)}</h1>
+<div class="seg" role="group" aria-label="Tamaño del gesto"><button data-a="size" data-x="full" aria-pressed="${!mini}">Entero</button><button data-a="size" data-x="mini" aria-pressed="${mini}">Más pequeño</button></div>
+<div class="howb">${prow(p,mini)}</div>
+${p.n&&!mini?`<p class="small note">${esc(p.n)}</p>`:''}
+<section class="cardw">${week(dn())}<p class="small">${dn()} de ${GOAL}. Una marca cada vez que te toque y lo hagas. No va por días.${reps(s.pid)?` En total, ${veces(reps(s.pid))}.`:''}</p></section>
+${store.phrase?`<p class="small note">Tu frase: «${esc(store.phrase)}»</p>`:''}
+${dock(btn('moments','Cambiar de gesto','ghost')+'<p class="small center">Un gesto nuevo empieza de cero.</p>')}`;
+},
+intro(){
+const i=S.in||0,d=INTRO[i],last=i===INTRO.length-1;
+const art=d.k==='tuyo'?SCN1+'<b class="wm">Paso</b>'
+:d.k==='toc'?`${MEG(cx(1,3),'a')}<b class="y1">«¿Y si no<br>estás limpio?»</b><b class="y2">«¡Lávate<br>otra vez!»</b><b class="y3">«Mira el papel,<br>por si acaso»</b>`
+:`<div class="shrink">${MEG(3,'a')}${MEG(1,'n')}${MEG(0,'z')}</div><div class="five">${[0,1,2,3,4].map(()=>`<i>${I.check}</i>`).join('')}</div>`;
+return `<div class="iart a-${d.k}" aria-hidden="true">${art}</div>
+<div class="itxt"><h1>${d.h}</h1>${d.p?`<p class="lede">${d.p}</p>`:''}${d.yes?`<ul class="iyes">${d.yes.map(y=>`<li>${I.check}<span><b>${y[0]}.</b> ${y[1]}</span></li>`).join('')}</ul>`:''}</div>
+${dock(`<div class="idots" role="img" aria-label="Pantalla ${i+1} de ${INTRO.length}">${INTRO.map((_,j)=>`<i${j===i?' class="on"':''}></i>`).join('')}</div>`+btn('introNext',last?(store.intro?'Listo':'Empezar'):'Siguiente'))}`;
+},
+evo(){
+const L=store.log||[];const eps=[];let cur=null;
+L.forEach(x=>{if(x.e==='pick'||x.e==='again'||!cur||cur.p!==x.p){if(!P[x.p])return;cur={p:x.p,from:x.d,n:0,win:''};eps.push(cur);if(x.e==='pick'||x.e==='again')return}
+if(x.e==='mark'){cur.n=Math.min(GOAL,cur.n+1);cur.last=x.d}if(x.e==='win')cur.win=x.d});
+const marks=L.filter(x=>x.e==='mark').length;const old=Object.values(store.reps||{}).reduce((a,b)=>a+b,0);
+const tot=Math.max(marks,old);const w=store.wins||0;
+const fd=d=>{const p=String(d).split('-');const t=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(t)?'':t.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')};
+const dots=n=>`<span class="edots" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`;
+return `<h1>Mi evolución</h1>
+<div class="esum"><div><b>${tot}</b><span>${tot===1?'vez hecha':'veces hechas'}</span></div><div><b>${w}</b><span>${w===1?'gesto conseguido':'gestos conseguidos'}</span></div></div>
+${eps.length?`<h2>Gesto a gesto</h2><ol class="elist">${eps.slice().reverse().map(e=>`<li><span class="scn" aria-hidden="true">${IC[P[e.p].m[0]]||IC.nose}</span><div><b>${esc(P[e.p].t)}</b><small>${e.win?'Conseguido el '+fd(e.win):'Desde el '+fd(e.from)+(e.n?' · '+e.n+' de '+GOAL:'')}</small>${dots(e.n)}</div></li>`).join('')}</ol>`
+:`<p class="lp">${tot?'El detalle gesto a gesto empieza a apuntarse desde ahora.':'Aquí se irá apuntando cada vez que marques «Lo hice».'}</p>`}
+${WATCH?`<div class="note ewatch"><b>Esto es lo que ve tu padre.</b> El gesto, las veces y el día. No ve lo que abres, a qué juegas ni el mote.</div>`:'<p class="small">Se guarda solo en este aparato.</p>'}
+${dock(btn('home','Volver a Inicio','ghost'))}`;
+},
+moment(){
+return `<h1>¿En qué momento te atascas?</h1>
+<div class="tiles big">${MOM.map(m=>`<button class="tile${m.id==='nose'?' wide':''}" data-a="moment" data-x="${m.id}">${IC[m.id]}<span>${m.l}<small>${m.s}</small></span></button>`).join('')}</div>`;
+},
+motive(){
+const body=['sentado','papel','acabar'].includes(S.mom);
+return `<span class="scn" aria-hidden="true">${IC[S.mom]}</span><p class="eyebrow">${momL(S.mom)}</p><h1>¿Qué pasa en ese momento?</h1>
+<div class="opts">${MOTBY[S.mom].map(k=>`<button class="opt" data-a="motive" data-x="${k}">${MOT[k]}</button>`).join('')}<button class="opt dim" data-a="motive" data-x="nose">No lo sé</button></div>
+${body?`<p class="center">${link('motive','Me duele o estoy malo','cuerpo')}</p>`:''}`;
+},
+cuerpo(){
+return `<h1>Eso es del cuerpo</h1><p class="lp">${fmt('Si te duele, sangras o estás malo de la tripa, es un *aviso real*. Hoy no toca practicar: atiéndete con calma.')}</p>
+<p class="small">Si se repite o dura varios días, cuéntaselo a tu familia o al médico.</p>
+<p class="lp">${fmt('{«Todavía no he terminado»} o {«por si queda algo»} no entran aquí. Eso es '+mote()+'.')}</p>
+${dock(btn('alarm','Es más bien eso','ghost')+link('home','Volver al inicio'))}`;
+},
+explain(){
+const e=EXP[S.mot];
+return `<h1>${e[0]}</h1>${VIS[S.mot]?`<figure class="pic">${VIS[S.mot]()}</figure>`:''}
+<p class="key">${e[1]}</p><p class="lp">${fmt(e[2])}</p>
+${dock(btn('propose','Ver mi gesto')+link('back','No es eso'))}`;
+},
+propose(){
+const ids=S.cand;const p=P[ids[S.ci]];const mini=S.size==='mini';
+return `<p class="eyebrow">Tu gesto, cinco veces${ids.length>1?`. Opción ${S.ci+1} de ${ids.length}`:''}</p><h1>${esc(p.t)}</h1>
+<div class="seg" role="group" aria-label="Tamaño del gesto"><button data-a="psize" data-x="full" aria-pressed="${!mini}">Entero</button><button data-a="psize" data-x="mini" aria-pressed="${mini}">Más pequeño</button></div>
+<div class="howb">${prow(p,mini)}</div>
+${EXP[S.mot]&&S.mot!=='nose'?`<p class="why3"><span aria-hidden="true">${MEG(1)}</span><span><b>Por qué funciona.</b> ${esc(EXP[S.mot][1])}</span></p>`:''}
+${dock(btn('choose','Empiezo con este')+(ids.length>1?link('other','Ver otro gesto'):''))}`;
+},
+repasar(){
+return `<h1>Extras</h1><p class="lede">Nada de esto es obligatorio. Lo importante es tu gesto.</p>
+<h2>Tres juegos cortos<small>Cada uno te dice cómo se juega antes de empezar</small></h2>
+${rcard('simGo',MEG(2),'¿Le haces caso?','Seis momentos. En cada uno eliges y ves qué le pasa')}
+${rcard('duelGo',IDI.discutir,'Duelo de respuestas','Te suelta cuatro frases. Busca la que le quita fuerza')}
+${rcard('story',I.story,'La historia de Hugo','Cuatro pantallas. En una eliges tú por él')}
+<h2>Los disfraces del TOC<small>La misma trampa con seis caras</small></h2><div class="tiles dis">${PAT.map(p=>`<button class="tile" data-a="pat" data-x="${p.id}">${MEG(p.id==='mirar'||p.id==='resolver'?1:0,'n',DIS[p.id])}<span>${p.n}<small>${p.sub}</small></span></button>`).join('')}</div>
+<h2>Por si hace falta</h2>
+${rcard('mano',I.hand,'Pedir una mano','Tres frases para cuando te atascas')}
+${rcard('moteGo',MEG(1),'El mote del TOC','Ahora: '+esc(mote()))}
+${rcard('introGo',LOGO,'Ver la presentación','Las tres pantallas del principio')}
+<p class="small note">Paso sirve para entender y practicar. No es un test ni un tratamiento.${store.wins?` Gestos conseguidos: ${store.wins}.`:''}</p>`;
+},
+pat(){
+const p=PT[S.pid2];const L=lvl(pts(p.id));const has=!!step();
+return `<span class="scn wide" aria-hidden="true">${MEG(0,'n',DIS[p.id])}</span><p class="eyebrow">${p.sub}</p><h1>${p.n}</h1><figure class="pic">${p.vis()}</figure>${p.idea.map(t=>`<p class="lp">${fmt(t)}</p>`).join('')}
+${L?`<h2>Tus frases, ${L} de 3</h2><div class="opts">${p.f.slice(0,L).map(f=>has?`<button class="opt you" data-a="usePhr" data-x="${esc(f)}">«${esc(f)}»<small>${store.phrase===f?'La llevas en tu gesto':'Tocar para llevarla en mi gesto'}</small></button>`:`<div class="opt you">«${esc(f)}»</div>`).join('')}</div>`:'<p class="small">Las frases se ganan con las tarjetas de este patrón.</p>'}
+${dock(btn('roundGo','Jugar tres tarjetas','',p.id))}`;
+},
+mano(){
+return `<h1>Pedir una mano</h1><p class="lp">${fmt('Para decirlo o para enseñar la pantalla. Pides [compañía], no que te digan que {está todo bien}.')}</p>
+<p class="say">«Hoy me he atascado. No necesito que me digas que está bien. Solo que estés.»</p>
+<p class="say">«Ahora no me des pasos ni prisa. Quédate cerca.»</p>
+<p class="say">«Prefiero no contar detalles. Lo hablamos luego.»</p>
+<p class="small">Pedir que te lo confirmen es hacerle caso ${esc(aMote())} con la voz de otro. Pedir compañía, no.</p>`;
+},
+story(){
+if(S.rules)return rules('story');
+const n=S.st||0,sp=S.sp||'';const et=inEt();
+if(n===0)return `<p class="eyebrow">Hugo, 16 años</p><h1>Ha quedado a las seis</h1>
+${notif('¿Bajas ya? Estamos abajo','17:52')}
+<p class="lp">Está en el váter, a punto de coger el papel, cuando salta ${esc(mote())}.</p>
+${alarm('¿Y si queda algo? No te levantes todavía.')}
+${dock(btn('next','¿Y qué hace?'))}`;
+if(n===1)return `<h1>Tú decides</h1><p class="lp">${fmt('No hay peligro. Solo la sensación de que {todavía no ha terminado}. *¿Qué hace Hugo?*')}</p>
+<div class="opts"><button class="opt" data-a="storyPick" data-x="jabon">Se queda sentado un rato más<small>Por si queda algo</small></button>
+<button class="opt" data-a="storyPick" data-x="grifo">Coge el papel<small>Sin esperar a estar seguro</small></button></div>`;
+if(n===2)return (sp==='grifo'?`<h1>Justo eso</h1><p class="lp">${fmt('Así se sale. Esperando habría tenido *alivio un momento*, y mañana '+mote()+' habría saltado {antes y pidiendo más rato}.')}</p>
+<figure class="pic">${loopSVG(3)}</figure>`:`<h1>Cuanto más caso, más pide</h1>
+<p class="lp">${fmt('Se queda un rato más. *Alivio.* Pero llega tarde.')}</p>
+${notif('Tío, nos vamos tirando. Te vemos allí','18:20')}
+<p class="lp">${fmt('Al día siguiente '+mote()+' salta {antes} y pide {más rato}.')}</p>
+<figure class="pic">${loopSVG(3)}</figure>`)+dock(et?btn('etAct','Seguir'):btn('next',sp==='grifo'?'¿Y qué pasa con la duda?':'¿Y cómo se sale?'));
+return `<h1>${sp==='grifo'?'La duda se queda un rato':'No se sale quitando la duda'}</h1>
+<p class="lp">${fmt((sp==='grifo'?'Hugo coge el papel [con la duda todavía ahí].':'Otro día Hugo coge el papel [aunque siga notando que no ha terminado].')+' La sensación le acompaña un rato por la calle.')}</p>
+<figure class="pic">${salidaSVG()}</figure>
+<div class="take"><span>Para llevar</span>No espero a que baje. Hago lo siguiente.</div>
+${dock(btn('exit','Vale')+link('simGo','Pruébalo: ¿le haces caso?'))}`;
+},
+sim(){
+if(S.rules)return rules('sim');
+const m=S.sim;const who=mote();
+const meg=`<div class="megbox" style="--k:${m.ps}" data-to="${m.s}" role="img" aria-label="Fuerza ${deMote()}: ${m.s} de 6">${MEG(m.s)}</div>`;
+const bars=`<div class="bars2"><div class="mt du"><p><span>${esc(who.charAt(0).toUpperCase()+who.slice(1))}</span><span>${m.s} de 6</span></p><div>${six(m.s)}</div></div><div class="mt"><p><span>Tú</span><span>${m.f} de 6</span></p><div>${six(m.f)}</div></div></div>`;
+if(m.t>=6){const e=m.e;
+const T=e===6?['Le hiciste caso las seis veces','Cada vez que le haces caso, {pide más y con más fuerza}.']:e===0?['No le hiciste caso ni una vez','Siguió ahí y tú hiciste lo siguiente cada vez. Sin caso, [su fuerza suele ir bajando].']:[`Le hiciste caso ${e} de 6 veces`,'Cada vez que le hiciste caso, {su fuerza subió}. Cada vez que hiciste lo siguiente, [subió la tuya].'];
+return `<p class="eyebrow">Resultado</p><h1>${T[0]}</h1>${meg}${bars}<p class="lp">${fmt(T[1])}</p>
+<div class="take"><span>Para llevar</span>No eliges cuándo salta. Eliges si le haces caso.</div>
+<p class="small">En la vida real hay días que aprieta más aunque no le hagas caso. Cuenta lo que haces tú.</p>
+${dock(btn('simAgain',e===0?'Probar a hacerle caso':'Probar lo contrario','ghost')+link('exit','Volver'))}`}
+const r=SIM[m.t];
+if(m.ph==='res'){const f=SFB[m.r];
+return `<p class="eyebrow">Vez ${m.t+1} de 6 · ¿Le haces caso?</p><h1 class="simh">${r[0]}</h1>${meg}
+<div class="shout">«${r[1]}»</div>${bars}
+<p class="fb ${f[0]}" role="status"><b>${r[m.r==='e'?2:3]}.</b> ${f[1]}</p>
+${dock(btn('simNext',m.t>=5?'Ver el resultado':'Siguiente momento'))}`}
+return `<p class="eyebrow">Vez ${m.t+1} de 6 · ¿Le haces caso?</p><h1 class="simh">${r[0]}</h1>${meg}
+<div class="shout">«${r[1]}»</div>${bars}
+${dock(btn('simDo',`<small>Le hago caso</small>${r[2]}`,'eng','e')+btn('simDo',`<small>Hago lo siguiente</small>${r[3]}`,'sue','s'),'two')}`;
+},
+mote(){
+const cur=S.mt===undefined?mote():S.mt;const custom=MOTES.includes(cur)?'':cur;
+return `<h1>¿Le pones mote al TOC?</h1><p class="lp">${fmt('Un nombre ayuda a verlo como *algo que te habla*, no como tu voz. Si no te apetece, se queda en «el TOC».')}</p>
+<div class="chips">${MOTES.map(m=>`<button class="chip${cur===m?' on':''}" data-a="pickMote" data-x="${esc(m)}" aria-pressed="${cur===m}">${esc(m.charAt(0).toUpperCase()+m.slice(1))}</button>`).join('')}</div>
+<label class="own1" for="ownm"><span>O el tuyo</span><input id="ownm" maxlength="20" autocomplete="off" value="${esc(custom)}"></label>
+${dock(btn('saveMote','Guardar'))}`;
+}
+};
+
+const app=document.getElementById('app');
+const v=document.getElementById('v');
+const top=document.getElementById('top');
+const over=document.getElementById('over');
+const snackEl=document.getElementById('snack');
+const ROOT=['home','repasar'];
+const XS=['round','rend','sim','recall','dend'];
+const PART={etLearn:0,pause:0,round:1,sim:1,story:1,etAct:2};
+const PROG={moment:()=>[1,3],motive:()=>[2,3],explain:()=>[3,3],propose:()=>[3,3],story:()=>[S.rules?0:(S.st||0)+1,4],round:()=>[S.rd.intro?0:S.rd.k+(S.rd.a[S.rd.k]!==undefined?1:0),S.rd.cards.length],rend:()=>[1,1],sim:()=>[S.sim.t,6]};
+let lastW=0,snackT=0,undoData=null;
+function hideSnack(){clearTimeout(snackT);snackEl.innerHTML='';undoData=null}
+function snack(text,undo){clearTimeout(snackT);undoData=undo||null;snackEl.innerHTML=`<div class="snack"><span>${esc(text)}</span>${undo?'<button data-a="undo">Deshacer</button>':'<span>&nbsp;</span>'}</div>`;snackT=setTimeout(hideSnack,undo?7000:2600)}
+function render(dir){
+if(S.screen==='myStep'&&!step())S.screen='home';
+if(S.screen==='recall'&&!lastSt())S.screen='home';
+if(dir!=='keep')hideSnack();
+const isRoot=ROOT.includes(S.screen);const et=inEt()&&!S.et.duel;
+app.classList.toggle('root',isRoot);
+const de=document.documentElement;INTRO.forEach(d=>de.classList.remove('in-'+d.k));if(S.screen==='intro')de.classList.add('in-'+INTRO[S.in||0].k);
+const tc=document.querySelector('meta[name="theme-color"]');if(tc)requestAnimationFrame(()=>{tc.content=getComputedStyle(document.body).backgroundColor});
+const pr=!et&&PROG[S.screen]?PROG[S.screen]():null;const w=pr?Math.round(pr[0]/pr[1]*100):0;
+const x=XS.includes(S.screen);
+const HM=a=>`<button class="ib hm" data-a="${a}">${I.home}<span>Inicio</span></button>`;
+top.innerHTML=isRoot?`<button class="brand" data-a="tabPaso" aria-label="Paso, ir al inicio">${LOGO}Paso</button><div class="navseg" role="navigation" aria-label="Secciones"><button data-a="tabPaso" aria-current="${S.screen==='home'?'page':'false'}">Inicio</button><button data-a="tabRep" aria-current="${S.screen==='repasar'?'page':'false'}">Extras</button></div>`
+:et?`<div class="steps" role="img" aria-label="Parte ${PART[S.screen]+1} de 3: ${['Entiende','Reconoce','Practica'][PART[S.screen]]}">${['Entiende','Reconoce','Practica'].map((t,i)=>`<span class="${i<PART[S.screen]?'dn':i===PART[S.screen]?'on':''}">${i+1}${i===PART[S.screen]?' '+t:''}</span>`).join('')}</div>${HM('home')}`
+:S.screen==='intro'?`${S.in?`<button class="ib" data-a="introBack" aria-label="Atrás">${I.back}</button><span class="sp"></span>`:`<span class="brand" aria-hidden="true">${LOGO}Paso</span>`}<button class="ib hm" data-a="introEnd"><span>Saltar</span></button>`
+:S.screen==='etEnd'?`<span class="sp"></span>${HM('endOk')}`
+:`<button class="ib" data-a="${x?'exit':'back'}" aria-label="${x?'Salir':'Atrás'}">${x?I.close:I.back}</button>${pr?`<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><b style="width:${Math.min(lastW,w)}%"></b></div>`:'<span class="sp"></span>'}${HM('home')}`;
+const parts=V[S.screen]().split('<!--O-->');
+v.innerHTML=parts[0]+(parts[0].includes('class="dock')?'':'<div class="dock"></div>');
+over.innerHTML='';
+const dk=v.querySelector('.dock');if(dk&&parts[1]){dk.className='dock has-sheet';dk.innerHTML=parts[1]}
+document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.screen?'page':'false'));
+v.className='';
+if(dir==='f'||dir==='b'){void v.offsetWidth;v.className=dir;window.scrollTo(0,0);try{v.focus({preventScroll:true})}catch(e){}}
+const tb=top.querySelector('.track b');
+if(tb)requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.width=w+'%'}));
+lastW=pr?w:0;
+const om=document.getElementById('ownm');
+if(om)om.addEventListener('input',()=>{S.mt=om.value.trim();document.querySelectorAll('[data-a="pickMote"]').forEach(e=>{e.classList.remove('on');e.setAttribute('aria-pressed','false')})});
+const mb=document.querySelector('.megbox[data-to]');
+if(mb)requestAnimationFrame(()=>requestAnimationFrame(()=>mb.style.setProperty('--k',mb.dataset.to)));
+const sh=v.querySelector('.sheet .btn');if(sh)try{sh.focus({preventScroll:true})}catch(e){}
+S.just=false;
+}
+function go(screen,patch){const{stack,...rest}=S;S.stack.push(rest);Object.assign(S,patch||{});S.screen=screen;render('f')}
+function restore(snap,st){S={...snap,stack:st}}
+function home(patch){S={screen:'home',stack:[],...(patch||{})};render('b')}
+function root(s){S={screen:s,stack:[]};render('f')}
+// Salir de un recorrido: vuelve a la pantalla desde la que se entró
+function leave(){const b=S.base;if(b!==undefined&&S.stack[b]){restore(S.stack[b],S.stack.slice(0,b));return true}return false}
+function enter(screen,patch){go(screen,{...(patch||{}),base:S.stack.length})}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const A={
+home(){home()},
+back(){const p=S.stack.pop();if(p){restore(p,S.stack);render('b')}else home()},
+exit(){if(leave())render('b');else home()},
+tabPaso(){if(S.screen!=='home')home()},
+evoGo(){go('evo')},
+introGo(){go('intro',{in:0})},
+introNext(){const i=S.in||0;if(i<INTRO.length-1){S.in=i+1;render('f')}else A.introEnd()},
+introBack(){if(S.in>0){S.in--;render('b')}},
+introEnd(){store.intro=1;save();home()},
+tabRep(){if(S.screen!=='repasar')root('repasar')},
+// etapas de la ruta
+etGo(x){const st=RTM[x];if(!st)return;
+if(st.duel)return enter('round',{et:{id:x,duel:true,lv0:lv().n},rd:mkRd(st.q.map(([pid,i])=>({k:'q',pid,i})),{duel:true,ok:0})});
+if(isDone(x))return go('etLearn',{et:{id:x,review:true}});enter('etLearn',{et:{id:x,pre:st.pat?lvl(pts(st.pat)):0,lv0:lv().n}})},
+etKnow(){const st=RTM[S.et.id];const k=st.know.kind;
+if(k==='sim'){S.sim=newSim();S.screen='sim'}
+else if(k==='story'){S.st=0;S.sp='';S.screen='story'}
+else{const cards=k==='ar'?AR.map((_,i)=>({k:'ar',i})):k==='q'?st.know.from.map(([pid,i])=>({k:'q',pid,i})):patCards(st.pat);S.rd=mkRd(cards);S.screen='round'}
+render('f')},
+etAct(){const st=RTM[S.et.id];if(st.act.reto&&S.et.reto===undefined)S.et.reto=Math.floor(Math.random()*PT[st.pat].r.length);S.screen='etAct';render('f')},
+etDone(x){const st=RTM[S.et.id];const r=rtS();r.done[st.id]=td();r.last=td();r.lastId=st.id;const g=G();
+if(st.pat){g.met=g.met||{};g.met[st.pat]=1;if(x==='reto'&&S.et.reto!==undefined)g.reto={p:st.pat,i:S.et.reto}}
+save();buzz([12,60,12]);
+S={screen:'etEnd',stack:[],end:{id:st.id,reto:x==='reto',lv0:S.et.lv0||lv().n,duel:st.duel?{ok:S.rd.ok,n:S.rd.cards.length}:null}};render('f')},
+endOk(){home()},
+etPause(){S.screen='pause';render('f')},
+rutaGo(){go('ruta')},
+recallGo(){enter('recall',{rcShown:false})},
+recallShow(){S.rcShown=true;render('f')},
+recallOk(){rtS().rest=td();save();home()},
+// historia y simulador (dentro de una etapa o sueltos)
+story(){enter('story',{st:0,sp:'',rules:true})},
+next(){const n=(S.st||0)+1;if(inEt()){S.st=n;render('f')}else go('story',{st:n})},
+storyPick(x){if(inEt()){S.st=2;S.sp=x;render('f')}else go('story',{st:2,sp:x})},
+simGo(){if(S.screen==='story')leave();enter('sim',{sim:newSim(),rules:true})},
+gstart(){S.rules=false;render('f')},
+simAgain(){S.sim=newSim();render('f')},
+simDo(x){const m=S.sim;if(m.t>=6||m.ph==='res')return;m.ps=m.s;
+if(x==='e'){m.e++;m.c=0;m.s=Math.min(6,m.s+1);m.r='e'}
+else{m.f=Math.min(6,m.f+1);m.c++;if(m.c>=2&&m.s>1){m.s--;m.r='sd'}else m.r='s'}
+m.ph='res';render('keep')},
+simNext(){const m=S.sim;if(m.ph!=='res')return;m.ps=m.s;m.t++;m.ph='ask';m.r='';render('f')},
+moteGo(){go('mote',{mt:undefined})},
+pickMote(x){S.mt=x;document.querySelectorAll('[data-a="pickMote"]').forEach(e=>{const on=e.dataset.x===x;e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(on))});const o=document.getElementById('ownm');if(o)o.value=''},
+saveMote(){const m=(S.mt===undefined?mote():S.mt).trim();store.mote=m&&m!=='el TOC'&&m!=='la alarma'?m:'';save();A.back()},
+mano(){go('mano')},
+pat(x){go('pat',{pid2:x})},
+// elegir el gesto
+moments(){enter('moment')},
+moment(x){go('motive',{mom:x})},
+motive(x){if(x==='cuerpo')return go('cuerpo',{mot:x});go('propose',{mot:x,cand:cands(S.mom,x),ci:0,size:'full'})},
+alarm(){const m=S.mom==='sentado'?'asegurar':'todavia';go('propose',{mot:m,cand:cands(S.mom,m),ci:0,size:'full'})},
+propose(){go('propose',{cand:cands(S.mom,S.mot),ci:0,size:'full'})},
+other(){S.ci=(S.ci+1)%S.cand.length;S.size='full';render('f')},
+psize(x){S.size=x;render('keep')},
+choose(){store.step={pid:S.cand[S.ci],size:S.size==='mini'?'mini':'full',n:0};logEv('pick',store.step.pid,0);save();flush();
+if(S.et&&!S.et.review&&leave())render('b');else home();snack('Gesto guardado. 0 de 5.')},
+again(){if(store.step){store.step.n=0;logEv('again',store.step.pid,0);save();flush()}render('keep');snack('Otras cinco con este. 0 de 5.')},
+myStep(){go('myStep')},
+size(x){if(store.step){store.step.size=x;save()}render('keep')},
+tried(){const s=step();if(!s||dn()>=GOAL)return;
+const pid=SPAT[s.pid];const before=pid?lvl(pts(pid)):0;
+const n=dn()+1;const win=n>=GOAL;const add=2+(win?4:0);
+const u={day:store.repDay||'',pid:s.pid,pat:pid||'',add,win};
+store.reps=store.reps||{};store.reps[s.pid]=reps(s.pid)+1;store.repDay=td();s.n=n;
+if(win)store.wins=(store.wins||0)+1;
+logEv('mark',s.pid,n);if(win)logEv('win',s.pid,n);
+if(pid)G().p[pid]=pts(pid)+add;save();flush();buzz(win?[12,60,12]:12);
+S.just=true;S.newPhr=pid&&(G().met||{})[pid]&&lvl(pts(pid))>before?[pid,lvl(pts(pid))]:null;
+render('keep');snack(MS[n]||`${n} de ${GOAL}.`,u)},
+undo(){const u=undoData;hideSnack();const s=step();if(u&&s&&s.pid===u.pid&&store.reps&&store.reps[u.pid]>0){store.reps[u.pid]--;store.repDay=u.day;s.n=Math.max(0,(s.n||0)-1);if(u.win)store.wins=Math.max(0,(store.wins||0)-1);if(u.pat)G().p[u.pat]=Math.max(0,pts(u.pat)-u.add);unlogMark(u.pid);save();flush();S.newPhr=null;render('keep');snack('Marca quitada.')}},
+usePhr(x){if(!step())return;store.phrase=store.phrase===x?'':x;save();render('keep');snack(store.phrase?'La llevas en tu gesto.':'Frase quitada.')},
+// tarjetas (etapa o repaso)
+roundGo(x){
+const g=G();const pid=PT[x]?x:sug();g.met=g.met||{};g.met[pid]=1;save();
+enter('round',{et:null,rules:false,rd:mkRd(patCards(pid),{pid,pre:lvl(pts(pid)),intro:false})});
+},
+idea(x){if(IDM[x])go('idea',{idea:x})},
+ideaOk(){rtS().done[S.idea]=td();save();home()},
+duelGo(){const cards=shuffle(PAT.flatMap(p=>p.q.map((_,i)=>({k:'q',pid:p.id,i})))).slice(0,4);const rd=mkRd(cards,{duel:true,ok:0});if(S.screen==='dend'){S.rd=rd;S.screen='round';S.rules=false;render('f')}else enter('round',{et:null,rd,rules:true})},
+rstart(){const g=G();g.met=g.met||{};g.met[S.rd.pid]=1;save();S.rd.intro=false;render('f')},
+ans(x){const r=S.rd;const k=r.k;if(r.a[k]!==undefined)return;r.a[k]=x;const c=r.cards[k];
+if(c.pid){const g=G();g.p[c.pid]=pts(c.pid)+1;g.seen[c.pid+':'+c.k+':'+c.i]=1}
+if(c.k==='c')store.hc=1;if(r.duel&&x==='s')r.ok++;save();buzz(8);render('keep')},
+rnext(){const r=S.rd;if(r.k+1<r.cards.length){r.k++;render('f');return}
+if(S.et&&S.et.duel)return A.etDone();
+if(r.duel){S.screen='dend';render('f');return}
+if(S.et&&!S.et.review)return A.etAct();
+const g=G();if(g.last!==td()){g.r++;g.last=td()}save();r.reto=[r.pid,Math.floor(Math.random()*PT[r.pid].r.length)];S.screen='rend';render('f')},
+retoTake(){G().reto={p:S.rd.reto[0],i:S.rd.reto[1]};save();home()},
+retoSkip(){home()},
+retoDone(){const g=G();if(!g.reto||!PT[g.reto.p])return home();const pid=g.reto.p;const before=lvl(pts(pid));g.p[pid]=pts(pid)+3;g.reto=null;save();S.newPhr=lvl(pts(pid))>before?[pid,lvl(pts(pid))]:null;render('keep');snack('Eso cuenta.')},
+retoDrop(){G().reto=null;save();render('keep')}
+};
+const fitFrame=()=>document.documentElement.classList.toggle('tall',innerHeight>950);fitFrame();addEventListener('resize',fitFrame);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.x,b)}});
+if(!store.intro)S={screen:'intro',stack:[],in:0};
+if(HOSTED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+render();
+flush();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});</script>
+</body>
+</html>
