@@ -171,7 +171,7 @@ b{font-weight:700}
 .yo{color:var(--you-ink)}
 .lp{margin:0 0 12px;font-size:18px;line-height:1.42}
 .take{margin:18px 0 4px;padding:16px 18px 17px;border-radius:20px;background:var(--you-soft);color:var(--you-ink);font:800 24px/1.08 var(--display);font-stretch:75%;text-wrap:balance}
-.take span{display:block;margin-bottom:6px;font:600 13px/1.2 var(--body);font-stretch:100%;opacity:.85}
+.take span{display:block;margin-bottom:6px;font:600 13px/1.2 var(--body);font-stretch:100%}
 .paths{display:grid;gap:10px}
 .paths p{display:flex;align-items:center;gap:14px;margin:0;padding:13px 16px;border-radius:18px;background:var(--card);font-size:15px;line-height:1.3;color:var(--mute)}
 .paths svg{flex:none;width:40px;height:40px}
@@ -200,6 +200,15 @@ html.in-plan body{--page:var(--you)}
 .tall .iart{flex:none;height:400px}
 .itxt h1{margin-bottom:10px;font-size:clamp(36px,11vw,46px)}
 .itxt .lede{margin:0;font-size:19px;color:var(--ink)}
+.hola h1{font-size:clamp(30px,9.6vw,44px)}
+.itxt .hst{margin:12px 0 0;font:600 16px/1.35 var(--body);color:var(--mute)}
+.itxt .hst b{color:var(--ink)}
+html.in-plan .itxt .hst,html.in-plan .itxt .hst b{color:rgb(255 255 255/.88)}
+html.in-plan .itxt .lede b{color:#fff}
+.five i.off{background:rgb(255 255 255/.28)}
+html.in-plan #top .brand{color:#fff}
+html.in-plan .dock .link{color:#fff}
+.hero .nxt{margin:0 0 12px;font:600 15.5px/1.35 var(--body);opacity:.92}
 .a-toc{place-items:center start}
 .a-toc>svg{width:min(86vw,52vh);width:min(96cqw,118cqh);height:auto;margin-left:-13%;rotate:-7deg;transform-origin:20% 60%;animation:yell .5s .1s cubic-bezier(.3,1.6,.5,1) both}
 .a-toc b{position:absolute;left:50%;font:400 clamp(18px,5.8vw,30px)/1.02 var(--shout);color:var(--alarm-ink);white-space:nowrap;animation:popin .28s both}
@@ -502,6 +511,7 @@ main>.shout{width:min(100%,320px);margin:4px auto 16px}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{background:var(--you-soft);color:var(--you-ink);font-weight:700}
 .demo{margin:0 0 10px;padding:8px 12px;border-radius:12px;border:2px dashed var(--line);font:600 13.5px/1.3 var(--body);color:var(--mute);text-align:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.hero .lab,.hero .link,.hero .nxt,.p-do small){opacity:1}}
 </style>
 </head>
 <body>
@@ -1185,6 +1195,57 @@ const INTRO=[
 {k:'plan',h:'Se empieza por algo pequeño',p:'Eliges un gesto y lo haces las próximas cinco veces que te toque. '+cx('Con cada una, pierde volumen.','Con cada una, se desenreda un poco.')},
 {k:'tuyo',h:'Aquí mandas tú',yes:[WATCH?['Tu padre ve tus marcas','El gesto que llevas y cada vez que marcas algo como hecho. Nada más.']:['Es privado','Lo que marques no sale de este aparato.'],['Es rápido','Abres, marcas y cierras.'],['Sin notas ni rachas','Vas a tu ritmo.']]}
 ];
+// Portada al volver: un mensaje distinto cada vez. k = color de la pantalla (p azul · t alarma · y claro). {m} = el mote
+const HOLA=[
+{k:'p',h:'No eliges cuándo salta. Eliges si le haces caso.',p:'Es lo único que depende de ti. Y es suficiente.'},
+{k:'t',h:'Grita mucho. No manda.',p:'Que suene urgente no lo hace verdad.'},
+{k:'y',h:'El malestar sube. Y baja solo.',p:'No tienes que quitártelo tú. Se pasa sin hacer el ritual.'},
+{k:'p',h:'Un gesto pequeño, cinco veces.',p:'Así se le quita fuerza: sin planes enormes, repitiendo una cosa concreta.'},
+{k:'t',h:'«Por si acaso» es su frase favorita.',p:'Cuando la oigas, ya sabes quién está hablando.'},
+{k:'y',h:'No hace falta estar seguro para seguir.',p:'Con la duda todavía ahí también se puede hacer lo siguiente.'},
+{k:'p',h:'Esto se entrena.',p:'Como en el gimnasio: cada repetición cuenta, aunque ese día no se note.'},
+{k:'t',h:'Siempre pide una vez más.',p:'Por eso no se sale dándole la última, sino no dándole la siguiente.'},
+{k:'y',h:'Limpio es limpio, aunque no lo sientas.',p:'La sensación llega más tarde. O no llega, y no pasa nada.'},
+{k:'p',h:'No discutas con él. Haz lo siguiente.',p:'Darle razones es seguirle el juego: siempre pide otra prueba.'},
+{k:'t',h:'El que insiste no eres tú.',p:'Es {m}. Tú decides qué haces con las manos.'},
+{k:'y',h:'Los días malos cuentan igual.',p:'Si hoy no sale, mañana sigues desde donde estabas. Aquí no se pierde nada.'},
+{k:'p',h:'No tienes que ganarle hoy.',p:'Solo no darle la razón una vez: la de tu gesto.'},
+{k:'t',h:'Es una duda, no una prueba.',p:'Puede que sí, puede que no. No hace falta saberlo para seguir.'},
+{k:'y',h:'Terminado es terminado, aunque no lo notes.',p:'No necesitas esa sensación para pasar a lo siguiente.'},
+{k:'p',h:'Cada vez que no le haces caso, tu cabeza aprende.',p:'Aprende que no pasaba nada. Y eso se queda.'},
+{k:'t',h:'Suena a peligro. No hay fuego.',p:'Es una alarma demasiado sensible. Se puede dejar sonar.'},
+{k:'y',h:'Valiente no es no tener dudas.',p:'Es hacer lo siguiente con la duda al lado.'},
+{k:'p',h:'Primero lo haces. Luego baja.',p:'No hace falta esperar a estar tranquilo para hacer tu gesto.'},
+{k:'t',h:'Sus reglas no son las tuyas.',p:'«Si no lo haces así, no vale» lo dice él. Vale igual.'},
+{k:'y',h:'Tu tiempo es tuyo.',p:'Cada rato que no le das al ritual es un rato para lo que te apetece.'},
+{k:'p',h:'Lo de hoy cuenta para mañana.',p:'El ritual de hoy es más TOC mañana. El gesto de hoy, menos.'},
+{k:'t',h:'No es falta de voluntad. Es un circuito.',p:'Y un circuito se cambia repitiendo otra cosa en su lugar.'},
+{k:'y',h:'Una comprobación menos cuenta mucho.',p:'No hace falta quitarlas todas. Hoy, una.'}
+];
+// Mensajes que dependen de cómo va el gesto: salen una vez por situación
+const HSP={
+none:{k:'p',h:'Se empieza por algo pequeño.',p:'Elige un gesto. Uno solo. Lo haces las próximas cinco veces que te toque.'},
+n0:{k:'p',h:'La primera es la que más cuesta.',p:'Después de esa, ya sabes que se puede.'},
+n4:{k:'p',h:'Te queda una.',p:'Cuatro de cinco. La próxima vez que te toque, cierras el gesto.'},
+n5:{k:'p',h:'Cinco de cinco.',p:'Gesto conseguido. Toca decidir el siguiente.'},
+away:{k:'y',h:'No se ha perdido nada.',p:'Todo sigue donde lo dejaste. Se retoma hoy.'}
+};
+const SHO=['«¿Y si…?»','«¡Una vez más!»','«Por si acaso»','«Todavía no»','«Así no vale»','«¡Otra vez!»'];
+const dayN=d=>{const p=String(d).split('-');return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)};
+function holaPick(){const s=step();const n=s?Math.min(5,s.n||0):0;const key=!s?'none':n===0?'n0:'+s.pid:n===4?'n4:'+s.pid:n>=5?'n5:'+s.pid:'';
+let m=null;const t=td();
+if(store.lo&&dayN(t)-dayN(store.lo)>=5)m=HSP.away;
+else if(key&&store.hk!==key){m=HSP[key.split(':')[0]];store.hk=key}
+if(!m){const i=(store.hi||0)%HOLA.length;m=HOLA[i];store.hi=i+1}
+store.lo=t;save();return m}
+const holaState=()=>({screen:'hola',stack:[],hm:holaPick(),hx:store.hi||0});
+// Al conseguir un gesto: el siguiente escalón que se le propone
+function nextStep(){const s=step();const p=P[s.pid];
+if(s.size==='mini')return {a:'winFull',label:'Ahora, entero',txt:'Siguiente escalón: el mismo gesto, en su versión entera.'};
+const mom=p.m[0];const won=new Set((store.log||[]).filter(x=>x.e==='win').map(x=>x.p));won.add(p.id);
+const nx=PR.find(q=>q.m.includes(mom)&&!won.has(q.id));
+if(nx)return {a:'winNext',x:nx.id,label:'Ver ese gesto',txt:'Otro gesto para el mismo momento: '+nx.t+'.'};
+return {a:'moments',label:'Elegir otro momento',txt:'En este momento ya has conseguido todos los gestos.'}}
 const SCN1='<svg viewBox="0 18 320 150" aria-hidden="true"><circle cx="54.0" cy="152.0" r="5.5" fill="var(--ink)"/><circle cx="73.8" cy="125.3" r="6.8" fill="var(--ink)"/><circle cx="98.6" cy="101.6" r="8.1" fill="var(--ink)"/><circle cx="128.5" cy="81.5" r="9.4" fill="var(--ink)"/><circle cx="161.4" cy="66.7" r="10.7" fill="var(--ink)"/><circle cx="198.9" cy="56.5" r="12.0" fill="var(--ink)"/><path d="M236 22l32 28-32 28" fill="none" stroke="var(--spray)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // El gesto en tres viñetas: el momento (naranja, lo del TOC) → lo que hago (azul, lo mío) → cuándo cuenta
@@ -1244,7 +1305,7 @@ return `<section class="hero" aria-label="Mi gesto"><span class="hic" aria-hidde
 <p class="what">${esc(mini?p.mi:p.y)}</p>
 ${store.phrase?`<p class="phr">Mi frase: «${esc(store.phrase)}»</p>`:''}
 ${week(n,S.just)}<p class="wk">${n>=GOAL?`${GOAL} de ${GOAL}. Conseguido`:`${n} de ${GOAL} veces`}</p>
-${n>=GOAL?btn('moments','Elegir el siguiente','onyou')+link('again','Otras cinco con este'):btn('tried','Lo hice','onyou')+link('myStep','Ver cuándo y qué cuenta')}</section>`;
+${n>=GOAL?(()=>{const nx=nextStep();return `<p class="nxt">${esc(nx.txt)}</p>`+btn(nx.a,nx.label,'onyou',nx.x)+(nx.a!=='moments'?link('moments','Elegir yo otro gesto'):'')+link('again','Otras cinco con este')})():btn('tried','Lo hice','onyou')+link('myStep','Ver cuándo y qué cuenta')}</section>`;
 }
 const V={
 home(){
@@ -1262,6 +1323,22 @@ const duda=`<div class="evorow">${rcard('dudaGo',DUI,'Me ha saltado una duda','T
 const inst=HOSTED&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?`<p class="demo inst"><b>Ponla en la pantalla de inicio.</b> Toca el botón de compartir de Safari y elige «Añadir a pantalla de inicio». Así se abre como una app y no se pierde lo guardado.</p>`:'';
 return `<h1 class="vh">Inicio</h1>${inst}${toc}${gesto}${duda}${evo}${extra}${retoBox()}
 <h2>Cómo funciona ${esc(who)}<small>Cuatro ideas cortas, por si quieres entenderlo.${s?'':' No hacen falta para empezar.'}</small></h2><div class="ideas">${ID4.map(d=>`<button class="idea${isDone(d.id)?' seen':''}" data-a="idea" data-x="${d.id}">${IDI[d.id]||''}<span>${d.t}</span>${isDone(d.id)?`<i class="idn" role="img" aria-label="Vista">${I.check}</i>`:''}</button>`).join('')}</div>`;
+},
+hola(){
+const br=S.hb!==undefined;const m=br?HOLA[S.hb]:S.hm;const i=br?S.hb:(S.hx||0);const s=step();const n=s?dn():0;
+const tap=br?'':' data-a="holaGo"';
+const art=m.k==='t'?`<div class="iart a-toc" aria-hidden="true"${tap}>${MEG(cx(1,3),'a')}<b class="y1">${SHO[i%6]}</b><b class="y2">${SHO[(i+2)%6]}</b><b class="y3">${SHO[(i+4)%6]}</b></div>`
+:m.k==='p'?`<div class="iart a-plan" aria-hidden="true"${tap}><div class="shrink">${MEG(3,'a')}${MEG(1,'n')}${MEG(0,'z')}</div><div class="five">${[0,1,2,3,4].map(j=>j<n?`<i>${I.check}</i>`:'<i class="off"></i>').join('')}</div></div>`
+:`<div class="iart a-tuyo" aria-hidden="true"${tap}>${SCN1}<b class="wm">Paso</b></div>`;
+const st=br?`Mensaje ${S.hb+1} de ${HOLA.length}`:!s?'Todavía no has elegido tu gesto.':n>=GOAL?`<b>${esc(P[s.pid].t)}</b>: conseguido.`:`Tu gesto: <b>${esc(P[s.pid].t)}</b>. Llevas ${n} de ${GOAL}.`;
+return `${art}<div class="itxt hola"><h1>${esc(m.h)}</h1><p class="lede">${esc(m.p.replace('{m}',mote()))}</p><p class="hst">${st}</p></div>
+${br?dock(btn('holaNext','Ver otro')+link('back','Volver')):dock(btn('holaGo','Entrar'))}`;
+},
+win(){
+const s=step();if(!s||dn()<GOAL)return V.home();const p=P[s.pid];const nx=nextStep();
+return `<div class="iart a-plan" aria-hidden="true"><div class="shrink">${MEG(3,'a')}${MEG(1,'n')}${MEG(0,'z')}</div><div class="five">${[0,1,2,3,4].map(()=>`<i>${I.check}</i>`).join('')}</div></div>
+<div class="itxt hola"><h1>Cinco de cinco</h1><p class="lede">Gesto conseguido: <b>${esc(p.t)}</b>. Lo has hecho cinco veces, aunque la cabeza pidiera otra cosa.</p><p class="hst">${esc(nx.txt)}</p></div>
+${dock(btn(nx.a,nx.label,'',nx.x)+link('winHome','Ahora no'))}`;
 },
 duda(){
 const k=S.dk||0;const sg=store.sig||0;
@@ -1441,6 +1518,7 @@ ${rcard('story',I.story,'La historia de Hugo','Cuatro pantallas. En una eliges t
 ${rcard('mano',I.hand,'Pedir una mano','Tres frases para cuando te atascas')}
 ${rcard('moteGo',MEG(1),'El mote del TOC','Ahora: '+esc(mote()))}
 ${rcard('introGo',LOGO,'Ver la presentación','Las tres pantallas del principio')}
+${rcard('holaSee',LOGO,'Mensajes de entrada','Los que salen al abrir Paso')}
 <p class="small note">Paso sirve para entender y practicar. No es un test ni un tratamiento.${store.wins?` Gestos conseguidos: ${store.wins}.`:''}</p>`;
 },
 pat(){
@@ -1528,12 +1606,15 @@ if(dir!=='keep')hideSnack();
 const isRoot=ROOT.includes(S.screen);const et=inEt()&&!S.et.duel;
 app.classList.toggle('root',isRoot);
 const de=document.documentElement;INTRO.forEach(d=>de.classList.remove('in-'+d.k));if(S.screen==='intro')de.classList.add('in-'+INTRO[S.in||0].k);
+const hk=S.screen==='win'?'p':S.screen==='hola'?(S.hb!==undefined?HOLA[S.hb]:S.hm).k:'';if(hk==='p')de.classList.add('in-plan');if(hk==='t')de.classList.add('in-toc');
 const tc=document.querySelector('meta[name="theme-color"]');if(tc)requestAnimationFrame(()=>{tc.content=getComputedStyle(document.body).backgroundColor});
 const pr=!et&&PROG[S.screen]?PROG[S.screen]():null;const w=pr?Math.round(pr[0]/pr[1]*100):0;
 const x=XS.includes(S.screen);
 const HM=a=>`<button class="ib hm" data-a="${a}">${I.home}<span>Inicio</span></button>`;
 top.innerHTML=isRoot?`<button class="brand" data-a="tabPaso" aria-label="Paso, ir al inicio">${LOGO}Paso</button><div class="navseg" role="navigation" aria-label="Secciones"><button data-a="tabPaso" aria-current="${S.screen==='home'?'page':'false'}">Inicio</button><button data-a="tabRep" aria-current="${S.screen==='repasar'?'page':'false'}">Extras</button></div>`
 :et?`<div class="steps" role="img" aria-label="Parte ${PART[S.screen]+1} de 3: ${['Entiende','Reconoce','Practica'][PART[S.screen]]}">${['Entiende','Reconoce','Practica'].map((t,i)=>`<span class="${i<PART[S.screen]?'dn':i===PART[S.screen]?'on':''}">${i+1}${i===PART[S.screen]?' '+t:''}</span>`).join('')}</div>${HM('home')}`
+:S.screen==='hola'&&S.hb===undefined?`<span class="brand" aria-hidden="true">${LOGO}Paso</span>`
+:S.screen==='win'?`<span class="brand" aria-hidden="true">${LOGO}Paso</span>${HM('winHome')}`
 :S.screen==='intro'?`${S.in?`<button class="ib" data-a="introBack" aria-label="Atrás">${I.back}</button><span class="sp"></span>`:`<span class="brand" aria-hidden="true">${LOGO}Paso</span>`}<button class="ib hm" data-a="introEnd"><span>Saltar</span></button>`
 :S.screen==='etEnd'?`<span class="sp"></span>${HM('endOk')}`
 :`<button class="ib" data-a="${x?'exit':'back'}" aria-label="${x?'Salir':'Atrás'}">${x?I.close:I.back}</button>${pr?`<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><b style="width:${Math.min(lastW,w)}%"></b></div>`:'<span class="sp"></span>'}${HM('home')}`;
@@ -1574,7 +1655,13 @@ sigo(){logSig();save();flush();buzz([12,60,12]);S.dk=3;render('f')},
 introGo(){go('intro',{in:0})},
 introNext(){const i=S.in||0;if(i<INTRO.length-1){S.in=i+1;render('f')}else A.introEnd()},
 introBack(){if(S.in>0){S.in--;render('b')}},
-introEnd(){store.intro=1;save();home()},
+introEnd(){store.intro=1;store.lo=td();save();home()},
+holaGo(){home()},
+holaSee(){go('hola',{hb:0})},
+holaNext(){S.hb=(S.hb+1)%HOLA.length;render('f')},
+winHome(){home({newPhr:S.newPhr||null})},
+winFull(){const s=step();if(!s)return home();store.step={pid:s.pid,size:'full',n:0};logEv('pick',s.pid,0);save();flush();home();snack('El mismo gesto, entero. 0 de 5.')},
+winNext(x){const q=P[x];const cur=(step()||{}).pid;if(!q)return A.moments();const mom=q.m[0];const rest=PR.filter(r=>r.m.includes(mom)&&r.id!==x&&r.id!==cur).map(r=>r.id).slice(0,2);S={screen:'home',stack:[]};go('propose',{mom,mot:q.mo[0],cand:[x,...rest],ci:0,size:'full'})},
 tabRep(){if(S.screen!=='repasar')root('repasar')},
 // etapas de la ruta
 etGo(x){const st=RTM[x];if(!st)return;
@@ -1635,8 +1722,8 @@ if(win)store.wins=(store.wins||0)+1;
 logEv('mark',s.pid,n);if(win)logEv('win',s.pid,n);
 if(pid)G().p[pid]=pts(pid)+add;save();flush();buzz(win?[12,60,12]:12);
 S.just=true;S.newPhr=pid&&(G().met||{})[pid]&&lvl(pts(pid))>before?[pid,lvl(pts(pid))]:null;
-render('keep');snack(MS[n]||`${n} de ${GOAL}.`,u)},
-undo(){const u=undoData;hideSnack();const s=step();if(u&&s&&s.pid===u.pid&&store.reps&&store.reps[u.pid]>0){store.reps[u.pid]--;store.repDay=u.day;s.n=Math.max(0,(s.n||0)-1);if(u.win)store.wins=Math.max(0,(store.wins||0)-1);if(u.pat)G().p[u.pat]=Math.max(0,pts(u.pat)-u.add);unlogMark(u.pid);save();flush();S.newPhr=null;render('keep');snack('Marca quitada.')}},
+if(win)go('win');else render('keep');snack(MS[n]||`${n} de ${GOAL}.`,u)},
+undo(){const u=undoData;hideSnack();const s=step();if(u&&s&&s.pid===u.pid&&store.reps&&store.reps[u.pid]>0){store.reps[u.pid]--;store.repDay=u.day;s.n=Math.max(0,(s.n||0)-1);if(u.win)store.wins=Math.max(0,(store.wins||0)-1);if(u.pat)G().p[u.pat]=Math.max(0,pts(u.pat)-u.add);unlogMark(u.pid);save();flush();S.newPhr=null;if(S.screen==='win')home();else render('keep');snack('Marca quitada.')}},
 usePhr(x){if(!step())return;store.phrase=store.phrase===x?'':x;save();render('keep');snack(store.phrase?'La llevas en tu gesto.':'Frase quitada.')},
 // tarjetas (etapa o repaso)
 roundGo(x){
@@ -1662,7 +1749,10 @@ retoDrop(){G().reto=null;save();render('keep')}
 };
 const fitFrame=()=>document.documentElement.classList.toggle('tall',innerHeight>950);fitFrame();addEventListener('resize',fitFrame);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.x,b)}});
-if(!store.intro)S={screen:'intro',stack:[],in:0};
+if(!store.intro)S={screen:'intro',stack:[],in:0};else S=holaState();
+// Si vuelve después de un rato con la app en segundo plano, entra otra vez por la portada
+let hidAt=0;const AWAY=20*60000;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(store.intro&&hidAt&&Date.now()-hidAt>=AWAY&&S.screen!=='intro'&&S.screen!=='hola'){S=holaState();render('f')}hidAt=0});
 if(HOSTED&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 render();
 flush();
