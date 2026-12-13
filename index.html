@@ -143,6 +143,9 @@ div.rcard>svg{width:28px;height:28px;color:var(--you-ink)}
 .week i.new{animation:popin .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes popin{from{transform:scale(.3);opacity:.2}to{transform:none;opacity:1}}
 .wk{margin:0 0 14px;font:700 15px var(--body)}
+.wkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:-4px 0 8px}
+.wkrow .wk{margin:0}
+.hero .wkrow .link{display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:15px}
 .cardw .week i{border-color:var(--line);color:var(--on-you)}
 .cardw .week i.nx{border-color:var(--you-ink)}
 .cardw .week i.on{background:var(--you);border-color:var(--you)}
@@ -538,6 +541,7 @@ const unlogMark=pid=>{const L=store.log||[];for(let i=L.length-1;i>=0;i--){if(L[
 if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'undo',t:String((P[pid]||{}).t||'').slice(0,80),n:(store.step||{}).n||0})}};
 // «Sigo con lo mío»: cada duda que deja sin comprobar suma una. Si WATCH, también va al registro
 const logSig=()=>{store.sig=(store.sig||0)+1;if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'sigo',t:'Duda: sigo sin comprobar',n:store.sig});if(store.q.length>300)store.q=store.q.slice(-300)}};
+const unlogSig=()=>{if(!(store.sig>0))return;store.sig--;if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'undo',t:'Duda: sigo sin comprobar',n:store.sig})}};
 // Envío al registro del padre: solo si WATCH y hay dirección en config.js. Sin respuesta legible (no-cors): si la red falla, se reintenta
 let flushing=false;
 const flush=()=>{const u=WATCH&&typeof window.PASO_SYNC==='string'?window.PASO_SYNC.trim():'';
@@ -1243,7 +1247,8 @@ const holaState=()=>({screen:'hola',stack:[],hm:holaPick(),hx:store.hi||0});
 function nextStep(){const s=step();const p=P[s.pid];
 if(s.size==='mini')return {a:'winFull',label:'Ahora, entero',txt:'Siguiente escalón: el mismo gesto, en su versión entera.'};
 const mom=p.m[0];const won=new Set((store.log||[]).filter(x=>x.e==='win').map(x=>x.p));won.add(p.id);
-const nx=PR.find(q=>q.m.includes(mom)&&!won.has(q.id));
+const sc=q=>(q.mo.some(k=>k!=='nose'&&p.mo.includes(k))?0:1)+(q.m[0]===mom?0:2);
+const nx=PR.filter(q=>q.m.includes(mom)&&!won.has(q.id)).sort((x,y)=>sc(x)-sc(y))[0];
 if(nx)return {a:'winNext',x:nx.id,label:'Ver ese gesto',txt:'Otro gesto para el mismo momento: '+nx.t+'.'};
 return {a:'moments',label:'Elegir otro momento',txt:'En este momento ya has conseguido todos los gestos.'}}
 const SCN1='<svg viewBox="0 18 320 150" aria-hidden="true"><circle cx="54.0" cy="152.0" r="5.5" fill="var(--ink)"/><circle cx="73.8" cy="125.3" r="6.8" fill="var(--ink)"/><circle cx="98.6" cy="101.6" r="8.1" fill="var(--ink)"/><circle cx="128.5" cy="81.5" r="9.4" fill="var(--ink)"/><circle cx="161.4" cy="66.7" r="10.7" fill="var(--ink)"/><circle cx="198.9" cy="56.5" r="12.0" fill="var(--ink)"/><path d="M236 22l32 28-32 28" fill="none" stroke="var(--spray)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1282,7 +1287,7 @@ const SFB={e:['e','Le has hecho caso: se calma un momento… y vuelve con más f
 const QTAG={o:'Le haces caso',d:'Discutes',s:'Le quitas fuerza'};
 const QWHY={o:'Calma un momento y le enseña a *pedir más*.',d:'Parece plantarle cara, pero es *seguirle el juego*: siempre pide otra prueba.',s:'Ni haces lo que pide ni le das razones. *Se queda sin fuerza*, aunque siga sonando un rato.'};
 const QI={o:1,d:2,s:3};
-const MS={1:'1 de 5. La primera es la que más cuesta.',3:'3 de 5. Más de la mitad.',4:'4 de 5. Queda una.',5:'5 de 5. Gesto conseguido.'};
+const MS={1:'1 de 5. La primera es la que más cuesta.',2:'2 de 5. Dos veces ya no es casualidad.',3:'3 de 5. Más de la mitad.',4:'4 de 5. Queda una.',5:'5 de 5. Gesto conseguido.'};
 const newPhr=(pid,L)=>{const f=PT[pid].f[L-1];return `<section class="cardw you"><p class="lab">Frase nueva de ${PT[pid].n}</p><p class="key">«${esc(f)}»</p>${step()?`<button class="link" data-a="usePhr" data-x="${esc(f)}">${store.phrase===f?'La llevas en tu gesto':'Llevarla en mi gesto'}</button>`:''}</section>`};
 function cands(mom,mot){const pool=PR.filter(p=>p.m.includes(mom));const sc=p=>{const i=p.mo.indexOf(mot);return i<0?99:i};const srt=pool.slice().sort((a,b)=>sc(a)-sc(b));const hit=srt.filter(p=>sc(p)<99).length;return srt.slice(0,Math.min(3,Math.max(2,hit))).map(p=>p.id)}
 // Tres escenas y una respuesta de un patrón, sin repetir hasta agotarlas
@@ -1296,7 +1301,7 @@ const inEt=()=>!!(S.et&&!S.et.review&&['etLearn','pause','round','sim','story','
 const trio=()=>`<div class="trio" aria-label="Cada etapa tiene tres partes"><span><b>1</b>Entiende</span><span><b>2</b>Reconoce</span><span><b>3</b>Practica</span></div>`;
 function retoBox(){
 const g=G();if(!g.reto||!PT[g.reto.p])return '';
-return `<section class="cardw" aria-label="Tu práctica"><p class="lab">Práctica de «${esc(PT[g.reto.p].n.replace(/[«»]/g,''))}»</p><p>${esc(PT[g.reto.p].r[g.reto.i])}</p><div class="two">${btn('retoDrop','Hoy no','sm ghost')}${btn('retoDone','Lo hice','sm')}</div></section>`;
+return `<section class="cardw" aria-label="Tu práctica"><p class="lab">Práctica suelta, aparte de tu gesto: «${esc(PT[g.reto.p].n.replace(/[«»]/g,''))}»</p><p>${esc(PT[g.reto.p].r[g.reto.i])}</p><div class="two">${btn('retoDrop','Quitarla','sm ghost')}${btn('retoDone','Práctica hecha','sm')}</div></section>`;
 }
 function gestoCard(){
 const s=step();if(!s)return '';const p=P[s.pid];const n=dn();const mini=s.size==='mini';
@@ -1304,7 +1309,7 @@ return `<section class="hero" aria-label="Mi gesto"><span class="hic" aria-hidde
 <p class="plan">${esc(p.t)}</p>
 <p class="what">${esc(mini?p.mi:p.y)}</p>
 ${store.phrase?`<p class="phr">Mi frase: «${esc(store.phrase)}»</p>`:''}
-${week(n,S.just)}<p class="wk">${n>=GOAL?`${GOAL} de ${GOAL}. Conseguido`:`${n} de ${GOAL} veces`}</p>
+${week(n,S.just)}<div class="wkrow"><p class="wk">${n>=GOAL?`${GOAL} de ${GOAL}. Conseguido`:`${n} de ${GOAL} veces`}</p>${n>0?'<button class="link" data-a="unmark">Quitar una marca</button>':''}</div>
 ${n>=GOAL?(()=>{const nx=nextStep();return `<p class="nxt">${esc(nx.txt)}</p>`+btn(nx.a,nx.label,'onyou',nx.x)+(nx.a!=='moments'?link('moments','Elegir yo otro gesto'):'')+link('again','Otras cinco con este')})():btn('tried','Lo hice','onyou')+link('myStep','Ver cuándo y qué cuenta')}</section>`;
 }
 const V={
@@ -1354,7 +1359,7 @@ ${dock(btn('sigo','Sigo con lo mío'))}`;
 return `<div class="quiet"><i class="orb" aria-hidden="true"></i><span class="toc" style="--k:1">${MEG(0,'n')}</span><h1 class="q-h">Has seguido sin comprobar</h1><p class="q-phr sm">${sg===1?'Es la primera vez que lo marcas.':'Ya van '+sg+' veces.'}</p></div>
 <p class="lp">${fmt('Ahora cierra Paso y sigue con lo que estabas haciendo. Si la duda vuelve, es normal: *no hace falta repetir esto*.')}</p>
 ${WATCH?'<p class="small">Esta marca también la ve tu padre.</p>':''}
-${dock(btn('home','Volver a Inicio','ghost'))}`;
+${dock(btn('home','Volver a Inicio','ghost')+link('sigoUndo','Lo he pulsado sin querer'))}`;
 },
 idea(){
 const d=IDM[S.idea];
@@ -1405,16 +1410,16 @@ if(r.intro){const p0=PT[r.pid];return `<p class="eyebrow">Repaso de hoy</p><h1>$
 const cd=r.cards[r.k];const a=r.a[r.k];const fb=a!==undefined;
 const nx=btn('rnext',r.k+1<r.cards.length||S.et?'Seguir':'Terminar');
 if(cd.k==='ar'){const c=AR[cd.i];const real=c[1]==='r';
-return `<div class="stage"><p class="eyebrow">¿Es TOC o es un aviso real?</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p></div>
+return `<div class="stage"><h1 class="vh">¿Es TOC o es un aviso real?</h1><p class="eyebrow">¿Es TOC o es un aviso real?</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p></div>
 ${dock(btn('ans','Es TOC','eng','f')+btn('ans','Aviso real','ghost','r'),'two')}`+(fb?`<!--O--><div class="sheet ${real?'n':'e'}" role="status"><p class="verdict">${real?'Aviso real':'Es TOC'}</p><p class="why">${fmt(c[2])}</p>${a===c[1]?'':`<p class="small">Habías puesto «${a==='f'?'Es TOC':'Aviso real'}».</p>`}${nx}</div>`:'')}
 const p=PT[cd.pid];
 if(cd.k==='c'){const c=p.c[cd.i];
-return `<div class="stage"><p class="eyebrow">${p.n}</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p>
+return `<div class="stage"><h1 class="vh">${p.n}</h1><p class="eyebrow">${p.n}</p>${scene(c[0])}<p class="stmt">${esc(c[0])}</p>
 <p class="ask">¿Le da fuerza ${esc(aMote())} o se la quita?</p>${!store.hc&&!fb?'<p class="small"><b>Le da fuerza</b>: hace el ritual o se pone a discutir. <b>Le quita fuerza</b>: hace lo siguiente aunque el malestar siga ahí. No hay nota.</p>':''}</div>
 ${dock(btn('ans','Le da fuerza','eng','e')+btn('ans','Le quita fuerza','sue','s'),'two')}`+(fb?`<!--O--><div class="sheet ${c[1]}" role="status"><p class="verdict">${c[1]==='e'?'Le da fuerza':'Le quita fuerza'}</p><p class="why">${fmt(c[2])}</p>${a===c[1]?'':`<p class="small">Habías puesto «${a==='e'?'Le da fuerza':'Le quita fuerza'}».</p>`}${nx}</div>`:'')}
 const q=p.q[cd.i];const N=r.cards.length;
 const du=r.duel?`<div class="mt du"><p><span>Fuerza ${esc(deMote())}</span><span>${N-r.ok} de ${N}</span></p><div style="grid-template-columns:repeat(${N},minmax(0,1fr))">${r.cards.map((_,i)=>`<i class="${i<N-r.ok?'on':''}"></i>`).join('')}</div></div>`:'';
-return `<div class="stage"><p class="eyebrow">${r.duel?`Frase ${r.k+1} de ${N}`:p.n}</p>${du}${alarm(q[0])}
+return `<div class="stage"><h1 class="vh">${r.duel?'Duelo de respuestas':p.n}</h1><p class="eyebrow">${r.duel?`Duelo de respuestas. Frase ${r.k+1} de ${N}`:p.n}</p>${du}${alarm(q[0])}
 </div>
 ${dock('<p class="ask">¿Qué le contestas?</p>'+r.ord[r.k].map(k=>`<button class="opt" data-a="ans" data-x="${k}">«${esc(q[QI[k]])}»</button>`).join(''),'stack')}`+(fb?`<!--O--><div class="sheet ${a==='s'?'s':'e'}" role="status"><p class="verdict">${QTAG[a]}</p><p class="why">${fmt(QWHY[a])}</p>${a==='s'?'':`<p class="alt"><span>La que le quita fuerza</span>«${esc(q[3])}»</p>`}${nx}</div>`:'');
 },
@@ -1472,6 +1477,7 @@ const fd=d=>{const p=String(d).split('-');const t=new Date(+p[0],+p[1]-1,+p[2]);
 const dots=n=>`<span class="edots" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`;
 return `<h1>Mi evolución</h1>
 <div class="esum"><div><b>${tot}</b><span>${tot===1?'vez hecha':'veces hechas'}</span></div><div><b>${w}</b><span>${w===1?'gesto conseguido':'gestos conseguidos'}</span></div>${store.sig?`<div class="wide"><b>${store.sig}</b><span>${store.sig===1?'duda que dejaste sin comprobar':'dudas que dejaste sin comprobar'}</span></div>`:''}</div>
+${tot?`<p class="lp">${fmt('Cada una de esas veces, '+mote()+' pidió otra cosa y [tú hiciste la tuya].')}</p>`:''}
 ${eps.length?`<h2>Gesto a gesto</h2><ol class="elist">${eps.slice().reverse().map(e=>`<li><span class="scn" aria-hidden="true">${IC[P[e.p].m[0]]||IC.nose}</span><div><b>${esc(P[e.p].t)}</b><small>${e.win?'Conseguido el '+fd(e.win):'Desde el '+fd(e.from)+(e.n?' · '+e.n+' de '+GOAL:'')}</small>${dots(e.n)}</div></li>`).join('')}</ol>`
 :`<p class="lp">${tot?'El detalle gesto a gesto empieza a apuntarse desde ahora.':'Aquí se irá apuntando cada vez que marques «Lo hice».'}</p>`}
 ${WATCH?`<div class="note ewatch"><b>Esto es lo que ve tu padre.</b> El gesto, las veces, el día y cada «Sigo con lo mío». No ve lo que abres, a qué juegas ni el mote.</div>`:'<p class="small">Se guarda solo en este aparato.</p>'}
@@ -1596,7 +1602,7 @@ const ROOT=['home','repasar'];
 const XS=['round','rend','sim','recall','dend'];
 const PART={etLearn:0,pause:0,round:1,sim:1,story:1,etAct:2};
 const PROG={moment:()=>[1,3],motive:()=>[2,3],explain:()=>[3,3],propose:()=>[3,3],story:()=>[S.rules?0:(S.st||0)+1,4],round:()=>[S.rd.intro?0:S.rd.k+(S.rd.a[S.rd.k]!==undefined?1:0),S.rd.cards.length],rend:()=>[1,1],sim:()=>[S.sim.t,6],duda:()=>[Math.min(3,(S.dk||0)+1),3]};
-let lastW=0,snackT=0,undoData=null;
+let lastW=0,snackT=0,undoData=null,lastTried=0;
 function hideSnack(){clearTimeout(snackT);snackEl.innerHTML='';undoData=null}
 function snack(text,undo){clearTimeout(snackT);undoData=undo||null;snackEl.innerHTML=`<div class="snack"><span>${esc(text)}</span>${undo?'<button data-a="undo">Deshacer</button>':'<span>&nbsp;</span>'}</div>`;snackT=setTimeout(hideSnack,undo?7000:2600)}
 function render(dir){
@@ -1652,6 +1658,7 @@ evoGo(){go('evo')},
 dudaGo(){go('duda',{dk:0})},
 dudaNext(){S.dk=(S.dk||0)+1;render('f')},
 sigo(){logSig();save();flush();buzz([12,60,12]);S.dk=3;render('f')},
+sigoUndo(){unlogSig();save();flush();home();snack('Quitada.')},
 introGo(){go('intro',{in:0})},
 introNext(){const i=S.in||0;if(i<INTRO.length-1){S.in=i+1;render('f')}else A.introEnd()},
 introBack(){if(S.in>0){S.in--;render('b')}},
@@ -1712,8 +1719,12 @@ choose(){store.step={pid:S.cand[S.ci],size:S.size==='mini'?'mini':'full',n:0};lo
 if(S.et&&!S.et.review&&leave())render('b');else home();snack('Gesto guardado. 0 de 5.')},
 again(){if(store.step){store.step.n=0;logEv('again',store.step.pid,0);save();flush()}render('keep');snack('Otras cinco con este. 0 de 5.')},
 myStep(){go('myStep')},
+unmark(){const s=step();if(!s||!(s.n>0))return;const win=dn()>=GOAL;const pat=SPAT[s.pid];
+if(store.reps&&store.reps[s.pid]>0)store.reps[s.pid]--;s.n=Math.max(0,Math.min(GOAL,s.n||0)-1);if(win)store.wins=Math.max(0,(store.wins||0)-1);
+if(pat)G().p[pat]=Math.max(0,pts(pat)-2-(win?4:0));unlogMark(s.pid);save();flush();S.newPhr=null;S.just=false;hideSnack();
+if(S.screen==='win')home();else render('keep');snack(`Marca quitada. ${dn()} de ${GOAL}.`)},
 size(x){if(store.step){store.step.size=x;save()}render('keep')},
-tried(){const s=step();if(!s||dn()>=GOAL)return;
+tried(){const s=step();if(!s||dn()>=GOAL)return;if(Date.now()-lastTried<800)return;lastTried=Date.now();
 const pid=SPAT[s.pid];const before=pid?lvl(pts(pid)):0;
 const n=dn()+1;const win=n>=GOAL;const add=2+(win?4:0);
 const u={day:store.repDay||'',pid:s.pid,pat:pid||'',add,win};
