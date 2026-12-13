@@ -1192,7 +1192,7 @@ const momL=id=>(MOM.find(m=>m.id===id)||{}).l||'';
 // Presentación: tres pantallas, una sola vez (se puede saltar y volver a ver desde Extras)
 const INTRO=[
 {k:'toc',h:'El que insiste no eres tú',p:'Es el TOC. Grita, suena urgente y pide «una vez más». Pero no manda.'},
-{k:'plan',h:'Se empieza por algo pequeño',p:'Eliges un gesto y lo haces las próximas cinco veces que te toque. '+cx('Con cada una, pierde volumen.','Con cada una, se desenreda un poco.')},
+{k:'plan',h:'Se empieza por algo pequeño',p:'Eliges un gesto y lo haces cinco veces. Si un día no sale, no resta. '+cx('Con cada una, pierde volumen.','Con cada una, se desenreda un poco.')},
 {k:'tuyo',h:'Aquí mandas tú',yes:[WATCH?['Tu padre ve tus marcas','El gesto que llevas y cada vez que marcas algo como hecho. Nada más.']:['Es privado','Lo que marques no sale de este aparato.'],['Es rápido','Abres, marcas y cierras.'],['Sin notas ni rachas','Vas a tu ritmo.']]}
 ];
 // Portada al volver: un mensaje distinto cada vez. k = color de la pantalla (p azul · t alarma · y claro). {m} = el mote
@@ -1224,7 +1224,7 @@ const HOLA=[
 ];
 // Mensajes que dependen de cómo va el gesto: salen una vez por situación
 const HSP={
-none:{k:'p',h:'Se empieza por algo pequeño.',p:'Elige un gesto. Uno solo. Lo haces las próximas cinco veces que te toque.'},
+none:{k:'p',h:'Se empieza por algo pequeño.',p:'Elige un gesto. Uno solo. Lo haces cinco veces, seguidas o no.'},
 n0:{k:'p',h:'La primera es la que más cuesta.',p:'Después de esa, ya sabes que se puede.'},
 n4:{k:'p',h:'Te queda una.',p:'Cuatro de cinco. La próxima vez que te toque, cierras el gesto.'},
 n5:{k:'p',h:'Cinco de cinco.',p:'Gesto conseguido. Toca decidir el siguiente.'},
@@ -1253,7 +1253,7 @@ const rows=(cu,y,c,ic)=>`<ol class="plan3"><li class="p-when"><span class="p-ic"
 const prow=(p,mini)=>rows(p.cu,mini?p.mi:p.y,mini&&p.mc?p.mc:p.c,IC[p.m[0]]);
 const reps=pid=>(store.reps&&store.reps[pid])||0;
 const veces=n=>`${n} ${n===1?'vez':'veces'}`;
-// Un gesto se mantiene las próximas cinco veces que toque exponerse (no va por días)
+// Un gesto se cierra a las cinco veces hechas, seguidas o no (no va por días ni resta el día que no sale)
 const GOAL=5;
 const dn=()=>{const s=step();return s?Math.min(GOAL,s.n||0):0};
 const week=(n,nu)=>`<div class="week" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i class="${i<n?'on':i===n?'nx':''}${nu&&i===n-1?' new':''}">${i<n?I.check:''}</i>`).join('')}</div>`;
@@ -1313,14 +1313,14 @@ const s=step();const n=dn();
 const say=!s?'«Aquí mando yo… de momento.»':[SAY0[((P[s.pid]||{}).m||[])[0]]||SAY0.nose,'«Eh, que no me has hecho caso.»','«Antes me escuchabas más…»','«¿Hola? ¿Hay alguien?»','«Ya casi ni grito.»','«Zzz…»'][n];
 const sz=!s?5:5-n;const who=mote();
 const toc=`<div class="tocbox" data-size="${sz}"><span class="toc" style="--k:${sz}">${MEG(sz>3?3:sz>1?2:sz?1:0,sz===0?'z':sz>3?'a':'n')}</span><p class="bub"><small>${esc(who.charAt(0).toUpperCase()+who.slice(1))} dice</small>${say}</p></div>`;
-const gesto=s?gestoCard():`<section class="hero" aria-label="Elige tu gesto"><p class="lab">Empieza aquí</p><p class="plan">Elige tu gesto</p><p class="what">Un cambio pequeño y concreto. Lo haces las próximas cinco veces que te toque.</p>${btn('moments','Elegir mi gesto','onyou')}</section>`;
+const gesto=s?gestoCard():`<section class="hero" aria-label="Elige tu gesto"><p class="lab">Empieza aquí</p><p class="plan">Elige tu gesto</p><p class="what">Un cambio pequeño y concreto. Lo haces cinco veces. No hace falta que sean seguidas.</p>${btn('moments','Elegir mi gesto','onyou')}</section>`;
 const extra=S.newPhr?newPhr(S.newPhr[0],S.newPhr[1]):'';
 const marks=Math.max((store.log||[]).filter(x=>x.e==='mark').length,Object.values(store.reps||{}).reduce((a,b)=>a+b,0));const w=store.wins||0;
 const sg=store.sig||0;
 const evo=s||marks||sg?`<div class="evorow">${rcard('evoGo',EVI,'Mi evolución',`${marks} ${marks===1?'vez hecha':'veces hechas'}${w?' · '+w+(w===1?' gesto conseguido':' gestos conseguidos'):''}`)}</div>`:'';
 const DUI='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 5h22a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H17l-7 6v-6H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="none" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M14 12.500a4 4 0 1 1 5.600 3.700c-1.100.500-1.600 1.200-1.600 2.300" fill="none" stroke="var(--spray)" stroke-width="3" stroke-linecap="round"/></svg>';
 const duda=`<div class="evorow">${rcard('dudaGo',DUI,'Me ha saltado una duda','Tres toques para seguir sin comprobar')}</div>`;
-const inst=HOSTED&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?`<p class="demo inst"><b>Ponla en la pantalla de inicio.</b> Toca el botón de compartir de Safari y elige «Añadir a pantalla de inicio». Así se abre como una app y no se pierde lo guardado.</p>`:'';
+const inst=HOSTED&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?`<p class="demo inst"><b>Ponla en la pantalla de inicio.</b> En Safari, toca Compartir (si no lo ves, está dentro del botón ···) y elige «Añadir a pantalla de inicio». Así se abre como una app y no se pierde lo guardado.</p>`:'';
 return `<h1 class="vh">Inicio</h1>${inst}${toc}${gesto}${duda}${evo}${extra}${retoBox()}
 <h2>Cómo funciona ${esc(who)}<small>Cuatro ideas cortas, por si quieres entenderlo.${s?'':' No hacen falta para empezar.'}</small></h2><div class="ideas">${ID4.map(d=>`<button class="idea${isDone(d.id)?' seen':''}" data-a="idea" data-x="${d.id}">${IDI[d.id]||''}<span>${d.t}</span>${isDone(d.id)?`<i class="idn" role="img" aria-label="Vista">${I.check}</i>`:''}</button>`).join('')}</div>`;
 },
@@ -1435,7 +1435,7 @@ return `<h1>Tu práctica</h1><p class="lp">${fmt('*Una vez*, hoy o cuando te pas
 ${s?`<p class="small note">Tu gesto sigue igual: ${dn()} de ${GOAL}.</p>`:`<p class="small note">Aún no tienes gesto. ${link('moments','Elegir mi gesto')}</p>`}
 ${dock(btn('etDone','Hoy no','ghost')+btn('etDone','Me lo llevo','','reto'),'two')}`}
 if(!s)return `<h1>Elige un gesto</h1><p class="lp">${fmt('Un gesto es [un cambio pequeño y concreto]: en un momento exacto, haces otra cosa en vez del ritual que te pide el TOC.')}</p>
-<section class="cardw">${week(0)}<p class="small">Lo practicas las próximas cinco veces que te toque. No va por días: si hoy no toca, no se pierde nada.</p></section>
+<section class="cardw">${week(0)}<p class="small">Lo practicas hasta hacerlo cinco veces. No va por días ni tienen que ser seguidas: si un día no toca o no sale, no se pierde nada.</p></section>
 ${dock(btn('moments','Elegir mi gesto')+link('etDone','Lo elijo otro día'))}`;
 const p=P[s.pid];
 return `<h1>Tu gesto</h1>${a.p?`<p class="lp">${fmt(a.p)}</p>`:''}
@@ -1449,7 +1449,7 @@ return `<p class="eyebrow">Mi gesto</p><h1>${esc(p.t)}</h1>
 <div class="seg" role="group" aria-label="Tamaño del gesto"><button data-a="size" data-x="full" aria-pressed="${!mini}">Entero</button><button data-a="size" data-x="mini" aria-pressed="${mini}">Más pequeño</button></div>
 <div class="howb">${prow(p,mini)}</div>
 ${p.n&&!mini?`<p class="small note">${esc(p.n)}</p>`:''}
-<section class="cardw">${week(dn())}<p class="small">${dn()} de ${GOAL}. Una marca cada vez que te toque y lo hagas. No va por días.${reps(s.pid)?` En total, ${veces(reps(s.pid))}.`:''}</p></section>
+<section class="cardw">${week(dn())}<p class="small">${dn()} de ${GOAL}. Una marca cada vez que te toque y lo hagas. No va por días, y el día que no sale no resta.${reps(s.pid)?` En total, ${veces(reps(s.pid))}.`:''}</p></section>
 ${store.phrase?`<p class="small note">Tu frase: «${esc(store.phrase)}»</p>`:''}
 ${dock(btn('moments','Cambiar de gesto','ghost')+'<p class="small center">Un gesto nuevo empieza de cero.</p>')}`;
 },
