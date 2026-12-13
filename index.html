@@ -266,6 +266,7 @@ h1.simh{margin-bottom:10px;font-size:clamp(23px,6.6vw,28px);line-height:1.12}
 .evorow{margin:12px 0 0}
 .esum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
 .esum div{padding:16px 16px 14px;border-radius:20px;background:var(--card)}
+.esum .wide{grid-column:1/-1}
 .esum b{display:block;font:800 40px/1 var(--display);font-stretch:75%;color:var(--you-ink)}
 .esum span{display:block;margin-top:4px;font:600 14px/1.2 var(--body);color:var(--mute)}
 .elist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -525,6 +526,8 @@ const logEv=(e,pid,n)=>{const d=td();store.log=store.log||[];store.log.push({d,e
 if(WATCH){store.q=store.q||[];store.q.push({d,e,t:String((P[pid]||{}).t||'').slice(0,80),n});if(store.q.length>300)store.q=store.q.slice(-300)}};
 const unlogMark=pid=>{const L=store.log||[];for(let i=L.length-1;i>=0;i--){if(L[i].e==='win'&&L[i].p===pid){L.splice(i,1);continue}if(L[i].e==='mark'&&L[i].p===pid){L.splice(i,1);break}if(L[i].e==='pick'||L[i].e==='again')break}
 if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'undo',t:String((P[pid]||{}).t||'').slice(0,80),n:(store.step||{}).n||0})}};
+// «Sigo con lo mío»: cada duda que deja sin comprobar suma una. Si WATCH, también va al registro
+const logSig=()=>{store.sig=(store.sig||0)+1;if(WATCH){store.q=store.q||[];store.q.push({d:td(),e:'sigo',t:'Duda: sigo sin comprobar',n:store.sig});if(store.q.length>300)store.q=store.q.slice(-300)}};
 // Envío al registro del padre: solo si WATCH y hay dirección en config.js. Sin respuesta legible (no-cors): si la red falla, se reintenta
 let flushing=false;
 const flush=()=>{const u=WATCH&&typeof window.PASO_SYNC==='string'?window.PASO_SYNC.trim():'';
@@ -618,9 +621,9 @@ discutir:ILL('<path d="M14 8h44a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H34L22 50V40h-8a8 
 const MOM=[
 {id:'sentado',l:'Váter, sentado',s:'Antes del papel'},
 {id:'papel',l:'Váter, papel',s:'Al limpiarme'},
-{id:'acabar',l:'Después del váter',s:'Las manos y la muda'},
-{id:'ducha',l:'Ducha',s:'Al entrar o al cerrar el grifo'},
-{id:'ropa',l:'Ropa',s:'La siento sucia'},
+{id:'acabar',l:'Después del váter',s:'Las manos y la ropa'},
+{id:'ducha',l:'Ducha',s:'Siempre los mismos pasos'},
+{id:'ropa',l:'Ropa',s:'Revisarla y echarla a lavar'},
 {id:'dudas',l:'Pensamientos',s:'Culpas y dudas, sobre todo de noche'},
 {id:'nose',l:'No lo sé',s:'Te propongo uno general'}
 ];
@@ -628,22 +631,29 @@ const MOT={
 asegurar:'Me quedo sentado, por si queda algo',
 empujon:'Cojo aire y aprieto, por si sale más',
 todavia:'Noto que no he terminado del todo',
-mirar:'Quiero mirar o comprobar otra vez',
 piel:'Me pongo a tocarme los granos',
 repasar:'Me pongo a repasar algo en la cabeza',
-asco:'Me da asco, lo siento sucio',
 arrancar:'Sé lo que toca, pero me quedo parado',
+cadapapel:'Miro cada papel un buen rato antes de soltarlo',
+maspapel:'Cojo más papel, por si no he quedado limpio',
+lavodos:'Me lavo las manos dos veces: antes y después de tocar la ropa',
+ropavater:'Echo a lavar la ropa que llevaba puesta',
+antesducha:'Me lavo y me cambio aunque me vaya a duchar justo después',
+pasos:'Hago siempre los mismos pasos, en el mismo orden',
+ojos:'Me dejo jabón en los ojos hasta acabar un paso',
+revisar:'Reviso la muda y la ropa cuando me las quito',
+unuso:'Echo a lavar ropa que solo he llevado un día',
 susto:'Me salta un pensamiento que me asusta',
 deberia:'Me pregunto si estoy lo bastante bien',
-cuerpo:'Me duele, sangro o estoy malo de la tripa',
+cuerpo:'Me duele o estoy malo de la tripa',
 nose:'No lo sé'
 };
 const MOTBY={
 sentado:['asegurar','empujon','repasar','piel','arrancar'],
-papel:['mirar','todavia','asco'],
-acabar:['mirar','asco','todavia'],
-ducha:['todavia','repasar','asco','arrancar'],
-ropa:['asco','mirar'],
+papel:['cadapapel','maspapel'],
+acabar:['lavodos','ropavater','antesducha'],
+ducha:['pasos','ojos','todavia','arrancar'],
+ropa:['revisar','unuso'],
 dudas:['repasar','susto','deberia'],
 nose:['todavia','repasar','arrancar']
 };
@@ -651,10 +661,17 @@ const EXP={
 asegurar:['Quedarte sentado por si queda algo','El «seguro del todo» no llega nunca.','Es la sensación de que {falta algo}, no un aviso del cuerpo. Esperar o comprobar *alarga el rato*. Si queda algo, [el cuerpo avisará más tarde], como a todo el mundo.'],
 empujon:['El empujón de comprobar','Apretar fuerte ya no es hacer de vientre: es comprobar.','Forzar así puede dejar la zona sensible, con la sensación de que {aún queda algo}. El empujón *alimenta la duda* que quiere quitar.'],
 todavia:['La sensación de no haber terminado','No avisa de un peligro: pide que esperes hasta sentir que has terminado.','Si esperas a sentirlo, *aprende que esperar funciona*. Y la próxima vez {pide más rato}.'],
-mirar:['Una mirada más','Cada mirada le dice a tu cabeza que hacía falta mirar.','Calma un momento, pero la duda *vuelve antes* y pide otra. Y cuanto más miras, {menos te fías} de lo que viste.'],
 piel:['La piel engancha','Tocar un grano da un alivio pequeño y pide otro.','La mano va sola, sobre todo sentado y con luz fuerte. *No es falta de voluntad*: es un circuito, y [se puede cortar].'],
 repasar:['El ritual que no se ve','Repasar algo en la cabeza también es un ritual, aunque nadie lo vea.','Calma un rato y {pide otra vuelta}. La duda no se resuelve pensando: se hace pequeña cuando [la dejas sin contestar y haces lo siguiente].'],
-asco:['El asco va a su ritmo','El asco tarda más en irse que la suciedad.','Lavar o cambiarte otra vez para quitártelo {lo alarga}. Si no repites, [se va solo].'],
+cadapapel:['Mirar cada papel','Mirar más rato no da más seguridad: da más dudas.','Cada mirada larga le dice a tu cabeza que {hacía falta mirar}. Y cuanto más miras, *menos te fías* de lo que ves. [Con un vistazo basta].'],
+maspapel:['Más papel, por si acaso','El papel de más no te deja más limpio.','Cuando el papel ya ha salido limpio, coger otro es {comprobar}. Calma un momento y *la próxima vez pide más papel*. [Limpio es que haya salido limpio una vez].'],
+lavodos:['Dos lavados para lo mismo','Con un lavado, las manos ya están limpias.','El segundo lavado no quita suciedad: quita {la sensación} un momento. Y así *la sensación aprende a volver*. [Con un lavado basta].'],
+ropavater:['La ropa, después del váter','La ropa no se ensucia por haber estado en el baño.','Echarla a lavar calma un momento y le dice a tu cabeza que {estaba sucia}. *La próxima vez lo pedirá otra vez.*'],
+antesducha:['Lavarte antes de ducharte','La ducha ya lo lava todo.','Lavarte y cambiarte antes, «para dejarlo cerrado», es {un paso de más que pide el TOC}. Si vas a ducharte, [con un lavado de manos basta].'],
+pasos:['Siempre los mismos pasos','El orden fijo no te deja más limpio.','Hacerlo siempre igual da la sensación de {haberlo hecho bien}. Pero cada vez que lo cumples, *el orden manda más*. [Cambiar un solo paso] le quita ese mando.'],
+ojos:['Jabón en los ojos','Aguantar el escozor no limpia más.','«No te lo quites hasta acabar» es {una regla del TOC}, no de la ducha. *Aclararte los ojos no estropea nada*: [puedes hacerlo en cualquier momento].'],
+revisar:['Revisar la ropa al quitártela','Revisarla no cambia nada: va al mismo sitio.','Mirar la muda o la ropa «por si acaso» calma un momento y {pide revisar} en el siguiente cambio. *Una revisión menos cuenta mucho.*'],
+unuso:['Un solo uso, y a lavar','Llevarla un día no la ensucia.','Una sudadera o un pantalón sin manchas *están limpios aunque los sientas sucios*. Echarlos a lavar le dice a tu cabeza que {estaban sucios}. [La sensación se va sola] con la prenda puesta.'],
 arrancar:['Empezar cuesta el doble','No es pereza: cambiar de una cosa a otra cuesta más.','Con TDAH, arrancar cuesta y el tiempo se escapa sin notarlo. Ayuda decidir [solo la primera cosa que haces con la mano]: coger el papel o abrir el agua.'],
 susto:['Pensamientos que asustan','Un pensamiento no es un deseo ni dice quién eres.','Salta solo, y *le pasa a casi todo el mundo*. Cuanto más lo empujas, lo tapas o lo discutes, {más vuelve}.'],
 deberia:['Debería sentirme mejor','Preguntarte cómo estás estropea el momento.','Nadie está feliz del todo, todo el rato. Esperar a sentirte perfecto es {otra forma de hacerle caso al TOC}.'],
@@ -693,67 +710,104 @@ y:'Hago una sola cosa: alargo la mano y cojo el papel.',
 c:'tuve el papel en la mano.',
 mi:'Solo toco el rollo con la mano. Cogerlo, cuando me salga.',
 mc:'toqué el rollo.'},
-{id:'ultima',m:['papel'],mo:['mirar','todavia','nose'],t:'La última tira, sin mirar',
-cu:'Antes de coger el papel digo cuántas pasadas voy a dar. Llego a la última.',
-y:'La suelto en el váter sin mirarla.',
-c:'una tira cayó sin que la mirara.',
-mi:'Sin decidir número: la tira que yo elija como última cae sin mirarla.',
-mc:'una tira cayó sin que la mirara.',
-n:'El número no es una regla: solo sirve para saber cuál es la última.'},
-{id:'unamenos',m:['papel'],mo:['mirar','todavia','asco'],t:'Sin la pasada «por si acaso»',
-cu:'Ya he dado las pasadas que dije y la cabeza pide «una más, por si acaso».',
+{id:'vistazo',m:['papel'],mo:['cadapapel','maspapel','nose'],t:'Un vistazo y lo suelto',
+cu:'Me limpio y voy a mirar el papel.',
+y:'Lo miro una sola vez y lo suelto en el váter, aunque la cabeza pida mirarlo más.',
+c:'ningún papel se llevó más de un vistazo.',
+mi:'Solo con los primeros papeles. Cuando empiecen a salir limpios, como me salga.',
+mc:'los primeros papeles cayeron con un solo vistazo.'},
+{id:'primero',m:['papel'],mo:['cadapapel','nose'],t:'El primer papel, sin mirarlo',
+cu:'Me limpio con el primer papel.',
+y:'Lo suelto en el váter sin mirarlo.',
+c:'el primer papel cayó sin que lo mirara.',
+mi:'Lo miro, pero una sola vez, y lo suelto.',
+mc:'el primer papel cayó con un solo vistazo.',
+n:'El primer papel nunca sale limpio. Mirarlo no te dice nada nuevo.'},
+{id:'unamenos',m:['papel'],mo:['maspapel','cadapapel','nose'],t:'Sin el papel «por si acaso»',
+cu:'Un papel ha salido limpio y la cabeza pide «coge otro, por si acaso».',
 y:'No cojo más papel y me levanto.',
-c:'me levanté sin esa pasada de más.',
-mi:'Doy esa pasada de más, pero la suelto sin mirarla.',
-mc:'la pasada de más cayó sin que la mirara.'},
-{id:'manos',m:['acabar'],mo:['asco','todavia','nose'],t:'Manos hasta la muñeca',
+c:'me levanté sin coger ese papel de más.',
+mi:'Cojo ese papel de más, pero lo suelto con un solo vistazo. Después me levanto.',
+mc:'el papel de más cayó con un solo vistazo.'},
+{id:'unlavado',m:['acabar'],mo:['lavodos','antesducha','nose'],t:'Un solo lavado de manos',
+cu:'Salgo del váter. La cabeza pide lavarme las manos, echar la ropa a lavar y lavármelas otra vez.',
+y:'Me lavo las manos una vez, con jabón, al salir del váter. Después de tocar la ropa no me las lavo.',
+c:'toqué la ropa y no me lavé las manos después.',
+mi:'Un solo lavado, pero al final: primero echo la ropa y después me lavo las manos.',
+mc:'me lavé las manos una sola vez.'},
+{id:'manos',m:['acabar'],mo:['lavodos','nose'],t:'Manos hasta la muñeca',
 cu:'Me lavo las manos después del váter.',
 y:'Jabón una vez, froto solo hasta la muñeca, aclaro y cierro el grifo.',
 c:'el jabón no pasó de la muñeca y no repetí.',
 mi:'El jabón llega como mucho a mitad del antebrazo. Al codo, no.',
 mc:'el jabón no llegó al codo.'},
-{id:'muda',m:['acabar','ropa'],mo:['mirar','todavia','nose'],t:'La muda, al cesto sin mirarla',
-cu:'Me quito la muda para cambiarme.',
-y:'La echo al cesto directamente, sin mirarla.',
-c:'fue al cesto sin que la mirara.',
-mi:'La miro una sola vez, un vistazo, y al cesto. No la vuelvo a coger.',
-mc:'la miré una vez y no la volví a coger.'},
-{id:'agua',m:['ducha'],mo:['repasar','arrancar','nose'],t:'Abro el agua lo primero',
-cu:'Entro en la ducha y me quedo parado con el agua cerrada: repasando algo o sin arrancar.',
-y:'Digo por dentro «es el TOC» y abro el agua.',
+{id:'directo',m:['acabar'],mo:['antesducha','lavodos'],t:'Un lavado, y a la ducha',
+cu:'Salgo del váter y me voy a duchar a continuación.',
+y:'Me lavo las manos una vez, dejo la ropa y entro en la ducha. Sin segundo lavado.',
+c:'entré en la ducha con un solo lavado de manos.',
+mi:'Hago el segundo lavado solo con agua, sin jabón, y entro en la ducha.',
+mc:'el segundo lavado fue solo con agua.'},
+{id:'ropasigue',m:['acabar'],mo:['ropavater'],t:'Sigo con la misma ropa',
+cu:'Salgo del váter y la cabeza pide echar a lavar la ropa que llevaba.',
+y:'Me lavo las manos y sigo con esa ropa puesta hasta que toque cambiarme: la ducha o el pijama.',
+c:'seguí con la misma ropa después del váter.',
+mi:'Solo una prenda se queda puesta: la camiseta o la sudadera.',
+mc:'una prenda siguió puesta.'},
+{id:'agua',m:['ducha'],mo:['arrancar','nose'],t:'Abro el agua lo primero',
+cu:'Entro en la ducha y me quedo parado con el agua cerrada.',
+y:'Abro el agua en ese momento, sin esperar a estar listo.',
 c:'abrí el agua al pillarme parado.',
 mi:'Solo pongo la mano en el grifo. Abrirlo, cuando me salga.',
 mc:'puse la mano en el grifo al pillarme.'},
-{id:'grifo',m:['ducha'],mo:['todavia','asco','nose'],t:'Cierro al acabar la última zona',
-cu:'Ya me he enjabonado y aclarado todo el cuerpo una vez, y la cabeza dice que todavía no estoy limpio.',
-y:'Cierro el grifo y cojo la toalla.',
-c:'cerré el grifo sin repetir ninguna zona al final.',
-mi:'Antes de cerrar repito una zona como mucho. Después, cierro.',
-mc:'cerré habiendo repetido una zona o ninguna.'},
-{id:'jabon',m:['ducha'],mo:['asco','todavia','repasar'],t:'Jabón una vez por zona',
-cu:'Acabo de enjabonar una zona y noto que quiero repetirla.',
-y:'Paso el jabón a la zona siguiente.',
-c:'ninguna zona llevó jabón dos veces.',
-mi:'Solo con una zona, que elijo antes de entrar (por ejemplo, los brazos): esa lleva jabón una vez.',
-mc:'esa zona llevó jabón una sola vez.'},
-{id:'orden',m:['ducha'],mo:['todavia','repasar'],t:'Empiezo por otra parte',
+{id:'orden',m:['ducha'],mo:['pasos','todavia','ojos'],t:'Empiezo por otra parte',
 cu:'Abro el agua y voy a empezar a enjabonarme por donde siempre.',
 y:'Empiezo por otra parte del cuerpo. Cualquiera menos la de siempre.',
 c:'la primera zona con jabón no fue la de siempre.',
 mi:'La ducha, como siempre. Solo dejo el gel en un sitio distinto al de siempre.',
 mc:'el gel estuvo en otro sitio.'},
-{id:'prenda',m:['ropa'],mo:['asco','todavia','nose'],t:'Me pongo algo ya usado',
-cu:'Me visto y hay una sudadera o un pantalón que ya llevé un día y no tiene manchas.',
-y:'Me pongo esa prenda y salgo de mi cuarto con ella.',
-c:'la llevé puesta ese día, aunque la sintiera sucia.',
-mi:'Solo la sudadera, y solo mientras estoy en casa.',
-mc:'la llevé puesta en casa.'},
-{id:'cesto',m:['ropa'],mo:['asco','mirar','todavia'],t:'Al armario, no al cesto',
+{id:'ojos',m:['ducha'],mo:['ojos'],t:'Me aclaro los ojos al momento',
+cu:'En la ducha tengo jabón en los ojos y la cabeza dice «no te lo quites hasta acabar».',
+y:'Pongo la cara bajo el agua y me los aclaro en ese momento. Después sigo por donde iba.',
+c:'me aclaré los ojos sin esperar a acabar ese paso.',
+mi:'Al enjabonarme la cara, el jabón no pasa por los ojos: frente, mejillas y barbilla.',
+mc:'el jabón no pasó por los ojos.',
+n:'El jabón en los ojos escuece e irrita. Aclararlos no estropea la ducha.'},
+{id:'jabon',m:['ducha'],mo:['todavia','pasos'],t:'Jabón una vez por zona',
+cu:'Acabo de enjabonar una zona y noto que quiero repetirla.',
+y:'Paso el jabón a la zona siguiente.',
+c:'ninguna zona llevó jabón dos veces.',
+mi:'Solo con una zona, que elijo antes de entrar (por ejemplo, los brazos): esa lleva jabón una vez.',
+mc:'esa zona llevó jabón una sola vez.'},
+{id:'grifo',m:['ducha'],mo:['todavia','nose'],t:'Cierro al acabar la última zona',
+cu:'Ya me he enjabonado y aclarado todo el cuerpo una vez, y la cabeza dice que todavía no estoy limpio.',
+y:'Cierro el grifo y cojo la toalla.',
+c:'cerré el grifo sin repetir ninguna zona al final.',
+mi:'Antes de cerrar repito una zona como mucho. Después, cierro.',
+mc:'cerré habiendo repetido una zona o ninguna.'},
+{id:'muda',m:['ropa'],mo:['revisar','nose'],t:'La muda, al cesto sin mirarla',
+cu:'Me quito la muda para cambiarme.',
+y:'La echo al cesto directamente, sin mirarla.',
+c:'fue al cesto sin que la mirara.',
+mi:'La miro una sola vez, un vistazo, y al cesto. No la vuelvo a coger.',
+mc:'la miré una vez y no la volví a coger.'},
+{id:'ropaquita',m:['ropa'],mo:['revisar'],t:'La ropa, sin revisarla',
+cu:'Me quito la sudadera, la camiseta o el pantalón.',
+y:'Dejo cada prenda en su sitio sin darle la vuelta ni mirarla por dentro.',
+c:'la ropa fue a su sitio sin que la revisara.',
+mi:'Solo con una prenda, la que yo elija.',
+mc:'una prenda fue a su sitio sin revisarla.'},
+{id:'cesto',m:['ropa'],mo:['unuso','nose'],t:'Al armario, no al cesto',
 cu:'Me quito una sudadera o un pantalón que he llevado un solo día y no tiene manchas.',
 y:'Lo dejo en la silla o en el armario. Al cesto, no.',
 c:'esa prenda no fue al cesto.',
 mi:'Solo con la sudadera.',
 mc:'la sudadera no fue al cesto.'},
+{id:'prenda',m:['ropa'],mo:['unuso'],t:'Me pongo algo ya usado',
+cu:'Me visto y hay una sudadera o un pantalón que ya llevé un día y no tiene manchas.',
+y:'Me pongo esa prenda y salgo de mi cuarto con ella.',
+c:'la llevé puesta ese día, aunque la sintiera sucia.',
+mi:'Solo la sudadera, y solo mientras estoy en casa.',
+mc:'la llevé puesta en casa.'},
 {id:'vueltas',m:['dudas','nose'],mo:['repasar','nose'],t:'«Es el TOC», y a lo siguiente',
 cu:'Me pillo repasando algo que dije o hice: si contesté mal, si mentí, algo de hace tiempo.',
 y:'Digo por dentro «es el TOC», dejo el repaso sin terminar y hago con las manos lo que tocaba: recoger, vestirme, ir a cenar.',
@@ -788,7 +842,7 @@ mc:'dejé la pregunta sin respuesta esa vez.'},
 ];
 const P=Object.fromEntries(PR.map(p=>[p.id,p]));
 // Cada gesto suma en el patrón que entrena
-const SPAT={aire:'mirar',papel:'todavia',pillo:'resolver',agua:'resolver',vueltas:'resolver',ultima:'mirar',unamenos:'mirar',manos:'sucio',muda:'mirar',grifo:'todavia',jabon:'sucio',orden:'todavia',prenda:'sucio',cesto:'sucio',puede:'resolver',noche:'resolver',gracias:'pega',animo:'deberia'};
+const SPAT={aire:'mirar',papel:'todavia',pillo:'resolver',agua:'todavia',vueltas:'resolver',vistazo:'mirar',primero:'mirar',unamenos:'mirar',unlavado:'sucio',directo:'sucio',ropasigue:'sucio',manos:'sucio',muda:'mirar',ropaquita:'mirar',ojos:'todavia',grifo:'todavia',jabon:'sucio',orden:'todavia',prenda:'sucio',cesto:'sucio',puede:'resolver',noche:'resolver',gracias:'pega',animo:'deberia'};
 const LOOPD='M170 36 C258 36 310 76 310 120 C310 166 258 204 170 204 C82 204 30 166 30 120 C30 76 82 36 170 36 Z';
 function loopSVG(stage){
 const st=[[170,36,'Pensamiento pesado','duda, imagen, sensación',170,74,'middle'],[310,120,'Mal rato','ansiedad, asco, nervios',292,114,'end'],[170,204,'Ritual','miro, repito, espero',170,158,'middle'],[30,120,'Alivio','dura poco',48,114,'start']];
@@ -888,6 +942,15 @@ asco:vWave,
 arrancar:vBridge,
 susto:()=>vLoop('salta un pensamiento','intento echarlo','vuelve más'),
 deberia:()=>vMeter('feliz del todo','bien a ratos'),
+cadapapel:vStairs,
+maspapel:()=>vLoop('cojo otro papel','alivio pequeño','pide otro'),
+lavodos:()=>vLoop('me lavo otra vez','alivio pequeño','pide otro lavado'),
+ropavater:vWave,
+antesducha:vWave,
+pasos:()=>vLoop('mismo orden','«bien hecho»','manda más'),
+ojos:()=>vLoop('aguanto','«cumplido»','otra regla'),
+revisar:vStairs,
+unuso:vWave,
 nose:()=>salidaSVG()
 };
 
@@ -896,43 +959,54 @@ nose:()=>salidaSVG()
 // c: [escena, 'e' le da fuerza | 's' le quita fuerza, por qué] · q: [lo que dice el TOC, hacerle caso, discutir, quitarle fuerza] · r: prácticas de una vez
 const PAT=[
 {id:'todavia',n:'«Todavía no he terminado»',sub:'Esperar a sentir que ya he acabado',vis:()=>vMeter('terminado del todo','suficiente'),
-idea:['A veces no es miedo: es la sensación de que {falta algo} para dar por terminado. El TOC dice {«todavía no has terminado»}. Pasa sentado en el váter, con el papel o al ir a cerrar la ducha.','Si esperas a sentir que ya has terminado, el TOC *aprende a pedirte más rato*. Se puede [hacer lo siguiente sin esa sensación]: coger el papel, cerrar el grifo.'],
+idea:['A veces no es miedo: es la sensación de que {falta algo} para dar por terminado. El TOC dice {«todavía no has terminado»}. Pasa sentado en el váter, con el papel o en la ducha, cuando un paso «no ha quedado bien».','Si esperas a sentir que ya has terminado, el TOC *aprende a pedirte más rato*. Se puede [hacer lo siguiente sin esa sensación]: coger el papel, cerrar el grifo.'],
 f:['Terminado es terminado, aunque no lo sienta.','Lo noto a medias y paso a lo siguiente.','No necesito sentir que he terminado.'],
 c:[['Hugo se queda sentado un rato más, por si queda algo.','e','Esperar a estar seguro le enseña al TOC que *esperar funciona*. La próxima vez pide más rato.'],
 ['Leo coge el papel aunque note que no ha terminado del todo.','s','Hace lo siguiente *con la sensación todavía ahí*. Así aprende su cabeza que se puede.'],
 ['Marcos cierra el grifo después de enjabonarse y aclararse una vez, aunque no sienta que ha terminado.','s','*Limpio ya estaba.* La sensación llega más tarde, o no llega, y él ya tiene la toalla.'],
-['Hugo se echa jabón otra vez en la misma zona porque siente que no ha quedado bien.','e','Repetir *busca la sensación* de terminado. Cuanto más la busca, más tarda en llegar.']],
+['Hugo se echa jabón otra vez en la misma zona porque siente que no ha quedado bien.','e','Repetir *busca la sensación* de terminado. Cuanto más la busca, más tarda en llegar.'],
+['Marcos se ducha siempre con los mismos pasos, en el mismo orden. Si cambia uno, siente que no vale.','e','El orden fijo da la sensación de *haberlo hecho bien*. Cuanto más lo cumple, más manda.'],
+['Leo empieza la ducha por una parte distinta a la de siempre.','s','Cambia un paso y *la ducha vale igual*. Así el orden deja de mandar.'],
+['Hugo tiene jabón en los ojos y no se los aclara hasta acabar ese paso.','e','Esa regla es *del TOC, no de la ducha*. Aguantar el escozor no limpia más.'],
+['Marcos se aclara los ojos en cuanto le entra jabón y sigue con la ducha.','s','Rompe la regla y *no pasa nada*. La ducha sigue valiendo.']],
 q:[['Todavía no has terminado. Quédate sentado un poco más.','Vale, me quedo un poco más.','Que ya he terminado, estoy seguro.','Puede que quede algo. Cojo el papel igual.'],
-['No te has enjabonado bien. Enjabónate otra vez.','Me enjabono otra vez y ya.','Me he enjabonado bien, estoy seguro.','No lo noto bien del todo. Me aclaro igual.']],
+['No te has enjabonado bien. Enjabónate otra vez.','Me enjabono otra vez y ya.','Me he enjabonado bien, estoy seguro.','No lo noto bien del todo. Me aclaro igual.'],
+['No te quites el jabón de los ojos hasta acabar.','Aguanto hasta acabar.','Por quitármelo no pasa nada, seguro, ¿verdad?','Me aclaro los ojos y sigo.'],
+['Hazlo en el orden de siempre. Si no, no vale.','Vuelvo a empezar en el orden de siempre.','Sí que vale, me he lavado todo, estoy seguro.','Puede que no quede perfecto. Sigo por donde iba.']],
 r:['Manda un audio a un amigo y no lo vuelvas a grabar, salga como salga.','Haz un dibujo rápido en un papel y no borres ni repases ninguna línea.']},
 {id:'mirar',n:'Una mirada más',sub:'Comprobar otra vez',vis:vStairs,
-idea:['{Comprobar} es mirar el papel, apretar otra vez o revisar la muda. Calma un momento, pero le dice a tu cabeza que *hacía falta*.','Y pasa algo raro: cuanto más miras, *menos te fías* de lo que viste. [Con una mirada basta]. A veces, con ninguna.'],
+idea:['{Comprobar} es mirar cada papel un buen rato, apretar otra vez o revisar la muda y la ropa al quitártelas. Calma un momento, pero le dice a tu cabeza que *hacía falta*.','Y pasa algo raro: cuanto más miras, *menos te fías* de lo que viste. [Con una mirada basta]. A veces, con ninguna.'],
 f:['Con una mirada basta.','No necesito estar seguro para hacer lo siguiente.','Puede que quede algo, puede que no.'],
-c:[['Hugo mira cada tira de papel antes de tirarla.','e','Cada mirada le dice a su cabeza que *hacía falta mirar*. La siguiente duda llega antes.'],
-['Leo suelta la última tira en el váter sin mirarla.','s','Se queda con la duda y se levanta. *La duda baja sola* o se queda de fondo.'],
+c:[['Hugo mira cada papel un buen rato antes de soltarlo.','e','Cada mirada larga le dice a su cabeza que *hacía falta mirar*. La siguiente duda llega antes.'],
+['Leo mira el papel una sola vez y lo suelta en el váter.','s','Un vistazo y fuera. Se queda con la duda, y *la duda baja sola* o se queda de fondo.'],
 ['Marcos coge aire y aprieta fuerte, por si sale más.','e','Eso ya no es hacer de vientre: *es comprobar*. Y forzar deja la sensación de que aún queda algo.'],
 ['Hugo suelta el aire y coge el papel cuando el cuerpo ya no empuja.','s','Si el cuerpo no empuja, *ha terminado*. No hace falta comprobarlo.'],
 ['Leo revisa la muda antes de echarla al cesto, por si está manchada.','e','Revisar calma un momento y *pide revisar* en el siguiente cambio.'],
 ['Marcos echa la muda al cesto sin mirarla.','s','Se salta una comprobación. *Una menos cuenta mucho.*'],
-['Hugo dice cuántas pasadas va a dar y no añade ninguna «por si acaso».','s','Lo decide antes y se levanta al llegar. *«Por si acaso» es la frase favorita del TOC.*']],
-q:[['Mira el papel otra vez, por si no está limpio.','Lo miro una vez más y ya.','No hace falta, lo he visto bien, seguro.','Puede que esté limpio, puede que no. No lo miro.'],
+['El papel sale limpio y Hugo se levanta, sin coger otro «por si acaso».','s','No comprueba lo que ya ha visto. *«Por si acaso» es la frase favorita del TOC.*'],
+['Marcos le da la vuelta a la sudadera y la revisa por dentro al quitársela.','e','Revisarla *no cambia dónde va*. Solo le enseña a revisar la siguiente.'],
+['Leo se quita la ropa y la deja en su sitio sin revisarla.','s','Se ahorra una comprobación. *La ropa va al mismo sitio*, la mire o no.']],
+q:[['Mira el papel otra vez, por si no está limpio.','Lo miro una vez más y ya.','No hace falta, lo he visto bien, seguro.','Puede que esté limpio, puede que no. Lo suelto.'],
 ['¿Y si queda algo? Aprieta otra vez.','Aprieto otra vez, por si acaso.','No queda nada, estoy segurísimo.','Si queda algo, ya avisará el cuerpo. Cojo el papel.']],
 r:['Escribe un mensaje a un amigo y envíalo sin releerlo.','Cierra la mochila una vez y sal de casa sin volver a abrirla.']},
 {id:'sucio',n:'Lo siento sucio',sub:'Lavarme o cambiarme otra vez',vis:vWave,
-idea:['El {asco} tarda más en irse que la suciedad. Lavar o cambiarte *otra vez* para quitarlo hace que vuelva antes.','[Limpio es haberte lavado una vez], no sentirte limpio. El asco se va solo, sin lavar más.'],
-f:['Limpio es limpio, aunque no lo sienta.','Me da asco y no repito.','El asco se va solo, sin lavar más.'],
+idea:['La {sensación de sucio} tarda más en irse que la suciedad. Lavarte *otra vez* o echar la ropa a lavar para quitártela hace que vuelva antes.','[Limpio es haberte lavado una vez], no sentirte limpio. La sensación se va sola, sin lavar más.'],
+f:['Limpio es limpio, aunque no lo sienta.','Lo siento sucio y no repito.','La sensación se va sola, sin lavar más.'],
 c:[['Hugo echa a lavar la sudadera que solo ha llevado una tarde.','e','No está sucia: *la siente sucia*. Cada lavado de más baja el listón de «sucio».'],
 ['Leo se pone la sudadera de ayer, que no tiene manchas.','s','La llevó un día y no tiene manchas. *Eso es limpia, aunque la sienta sucia.*'],
 ['Marcos se lava las manos subiendo el jabón hasta el codo.','e','Las manos quedan limpias en la muñeca. *Subir más es para el TOC.*'],
-['Hugo se lava las manos una vez, hasta la muñeca, y sale.','s','Un lavado normal. El asco se queda un rato y *se va solo*.'],
-['Leo se cambia de muda al llegar a casa, aunque se cambió por la mañana.','e','Cambiarse «por si acaso» *le da la razón al asco*.'],
+['Hugo se lava las manos una vez, hasta la muñeca, y sale.','s','Un lavado normal. La sensación se queda un rato y *se va sola*.'],
+['Leo se cambia de muda al llegar a casa, aunque se cambió por la mañana.','e','Cambiarse «por si acaso» *le da la razón a la sensación*.'],
 ['Marcos llega de clase y merienda antes de ducharse.','s','Come sintiéndose sucio. *Y no pasa nada.*'],
-['Hugo se echa jabón una vez por zona y pasa a la siguiente.','s','*Con una vez queda limpio.* Lo demás es buscar la sensación.']],
+['Hugo se echa jabón una vez por zona y pasa a la siguiente.','s','*Con una vez queda limpio.* Lo demás es buscar la sensación.'],
+['Leo se lava las manos, echa la ropa al cesto y se las lava otra vez.','e','El segundo lavado no quita suciedad: *quita la sensación un momento*. Y la sensación aprende a volver.'],
+['Marcos sale del váter, se lava las manos una vez y entra en la ducha.','s','No añade lavados «para dejarlo cerrado». *La ducha ya lo lava todo.*'],
+['Hugo echa a lavar la ropa que llevaba puesta cuando fue al váter.','e','La ropa no se ensucia por haber estado en el baño. Echarla a lavar *le da la razón al TOC*.']],
 q:[['Esa sudadera está sucia. Cámbiate.','Me cambio y ya.','No está sucia, me la he puesto esta mañana, seguro.','La siento sucia y me la dejo puesta.'],
-['Las manos siguen sucias. Lávatelas otra vez.','Me las lavo otra vez.','Están limpias, me las he lavado bien, seguro.','Ya me las lavé una vez. No me las lavo más.']],
+['Has tocado la ropa. Lávate las manos otra vez.','Me las lavo otra vez.','La ropa estaba limpia, seguro, así que no hace falta.','Ya me las lavé una vez. No me las lavo más.']],
 r:['Ponte hoy la sudadera de ayer, si no tiene manchas, y llévala toda la tarde.','Al llegar de clase, merienda con la ropa que llevas, antes de cambiarte o ducharte.']},
 {id:'resolver',n:'Darle vueltas antes de seguir',sub:'Repasar algo en la cabeza',vis:()=>vLoop('lo repaso','casi lo cierro','otra vuelta'),
-idea:['Sientes que tienes que {dejarlo resuelto} antes de seguir: si contestaste mal, algo que hiciste hace tiempo. Repasarlo *parece pensar*, pero es un ritual que no se ve.','La duda se hace pequeña cuando [la dejas sin contestar y haces lo siguiente]: coger el papel, abrir el agua, apagar la luz.'],
+idea:['Sientes que tienes que {dejarlo resuelto} antes de seguir: si contestaste mal, algo que hiciste hace tiempo. Repasarlo *parece pensar*, pero es un ritual que no se ve.','La duda se hace pequeña cuando [la dejas sin contestar y haces lo siguiente]: coger el papel, bajar a cenar, apagar la luz.'],
 f:['Lo dejo sin contestar y hago lo siguiente.','Es el TOC. No lo resuelvo ahora.','Darle otra vuelta no lo cierra.'],
 c:[['Hugo no se levanta del váter hasta dejar resuelto lo que le ronda la cabeza.','e','Resolverlo «antes de seguir» *es el ritual*. Siempre aparece otro asunto.'],
 ['Leo nota que está repasando algo, dice por dentro «es el TOC» y coge el papel.','s','Se pilla y coge el papel con el asunto a medias. *Eso es el entrenamiento.*'],
@@ -940,7 +1014,7 @@ c:[['Hugo no se levanta del váter hasta dejar resuelto lo que le ronda la cabez
 ['Hugo contestó mal en casa. Pide perdón una vez y sigue con su tarde.','s','Arregla lo que toca *una vez*. No lo convierte en un bucle.'],
 ['Leo se acuesta repasando algo que hizo hace meses, hasta aclararlo.','e','El pasado *no se aclara repasándolo*. Solo se alarga la noche.'],
 ['Marcos apaga la luz con el asunto sin resolver.','s','Se duerme con la duda sin contestar. *No hacía falta cerrarla hoy.*'],
-['Hugo se queda en la ducha sin abrir el agua, repasando algo.','e','Esperar a tener la cabeza en orden para empezar es *darle el mando al TOC*.']],
+['Hugo no baja a cenar hasta dejar aclarado lo que le ronda la cabeza.','e','Esperar a tener la cabeza en orden para seguir es *darle el mando al TOC*.']],
 q:[['Antes de levantarte, aclara si ayer contestaste mal.','Vale, lo pienso un poco más.','Ya está aclarado. A ver… sí, creo que sí.','No lo aclaro ahora. Cojo el papel.'],
 ['Ayer te portaste mal con tu amigo. Repásalo entero.','Lo repaso entero para comprobarlo.','No me porté mal, tengo pruebas.','Puede que me portara mal. No lo repaso.']],
 r:['La próxima vez que te pilles repasando una conversación, di por dentro «es el TOC», levántate y cambia de habitación.','Si hoy te viene una culpa por algo que dijiste, di una vez «puede que sí, puede que no» y ponte a recoger la mesa o a preparar la mochila.']},
@@ -1065,6 +1139,7 @@ const IDM=Object.fromEntries(ID4.map(d=>[d.id,d]));
 const FRASES=['Puede que sí, puede que no.','Es el TOC. A lo siguiente.','No discuto. A lo siguiente.'];
 const PT=Object.fromEntries(PAT.map(p=>[p.id,p]));
 const TH=[0,2,6,12];
+(function(){const M={ultima:'vistazo'};let ch=false;if(store.step&&M[store.step.pid]){store.step.pid=M[store.step.pid];ch=true}(store.log||[]).forEach(x=>{if(M[x.p]){x.p=M[x.p];ch=true}});if(ch)save()})();
 const G=()=>{if(!store.g||typeof store.g!=='object')store.g={r:0,last:'',p:{},reto:null};const g=store.g;g.p=g.p||{};g.seen=g.seen||{};g.r=g.r||0;return g};
 // Lo guardado con los patrones de versiones anteriores pasa a los de ahora
 (function(){if(!store.g||typeof store.g!=='object')return;const g=G();const M={casi:'todavia',seguro:'mirar',asco:'sucio',culpa:'resolver',invis:'resolver'};let ch=false;
@@ -1108,7 +1183,7 @@ const momL=id=>(MOM.find(m=>m.id===id)||{}).l||'';
 const INTRO=[
 {k:'toc',h:'El que insiste no eres tú',p:'Es el TOC. Grita, suena urgente y pide «una vez más». Pero no manda.'},
 {k:'plan',h:'Se empieza por algo pequeño',p:'Eliges un gesto y lo haces las próximas cinco veces que te toque. '+cx('Con cada una, pierde volumen.','Con cada una, se desenreda un poco.')},
-{k:'tuyo',h:'Aquí mandas tú',yes:[WATCH?['Tu padre ve tus marcas','El gesto que llevas y las veces que lo haces. Nada más.']:['Es privado','Lo que marques no sale de este aparato.'],['Es rápido','Abres, marcas y cierras.'],['Sin notas ni rachas','Vas a tu ritmo.']]}
+{k:'tuyo',h:'Aquí mandas tú',yes:[WATCH?['Tu padre ve tus marcas','El gesto que llevas y cada vez que marcas algo como hecho. Nada más.']:['Es privado','Lo que marques no sale de este aparato.'],['Es rápido','Abres, marcas y cierras.'],['Sin notas ni rachas','Vas a tu ritmo.']]}
 ];
 const SCN1='<svg viewBox="0 18 320 150" aria-hidden="true"><circle cx="54.0" cy="152.0" r="5.5" fill="var(--ink)"/><circle cx="73.8" cy="125.3" r="6.8" fill="var(--ink)"/><circle cx="98.6" cy="101.6" r="8.1" fill="var(--ink)"/><circle cx="128.5" cy="81.5" r="9.4" fill="var(--ink)"/><circle cx="161.4" cy="66.7" r="10.7" fill="var(--ink)"/><circle cx="198.9" cy="56.5" r="12.0" fill="var(--ink)"/><path d="M236 22l32 28-32 28" fill="none" stroke="var(--spray)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1123,15 +1198,15 @@ const dn=()=>{const s=step();return s?Math.min(GOAL,s.n||0):0};
 const week=(n,nu)=>`<div class="week" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i class="${i<n?'on':i===n?'nx':''}${nu&&i===n-1?' new':''}">${i<n?I.check:''}</i>`).join('')}</div>`;
 const notif=(t,h)=>`<div class="notif"><span class="av" aria-hidden="true">P</span><span><b>Pedro</b>${t}</span><i>${h}</i></div>`;
 const EVI='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 29h26" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="23" r="3" fill="var(--you)"/><circle cx="15" cy="18" r="3" fill="var(--you)"/><circle cx="22" cy="13" r="3" fill="var(--you)"/><path d="M24 5l7 5-6 6" fill="none" stroke="var(--spray)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const SAY0={sentado:'«No te levantes todavía, por si queda algo.»',papel:'«Una pasada más, por si no estás limpio.»',acabar:'«Lávate las manos otra vez, por si siguen sucias.»',ducha:'«Enjabónate otra vez, por si no has quedado limpio.»',ropa:'«Esa ropa está sucia. Cámbiate.»',dudas:'«Dale otra vuelta, por si lo hiciste mal.»',nose:'«Hazlo otra vez, por si no ha quedado bien.»'};
+const SAY0={sentado:'«No te levantes todavía, por si queda algo.»',papel:'«Míralo otra vez, por si no está limpio.»',acabar:'«Has tocado la ropa. Lávate las manos otra vez.»',ducha:'«Hazlo en el orden de siempre. Si no, no vale.»',ropa:'«Ya la has llevado una vez. Échala a lavar.»',dudas:'«Dale otra vuelta, por si lo hiciste mal.»',nose:'«Hazlo otra vez, por si no ha quedado bien.»'};
 // ¿Le haces caso?: dónde estás · qué te ordena el TOC · qué es hacerle caso · qué es hacer lo siguiente
 const SIM=[
 ['Has terminado en el váter.','Todavía no te levantes. Espera un poco más.','Me quedo sentado','Cojo el papel'],
-['Ya has dado las pasadas de papel que dijiste.','¿Y si no estás limpio? Da una pasada más.','Doy una pasada más','Me levanto'],
-['Vas a soltar el papel en el váter.','Mira el papel antes de soltarlo, por si acaso.','Lo miro','Lo suelto sin mirar'],
-['Te has lavado las manos una vez.','Siguen sucias. Lávatelas otra vez.','Me las lavo otra vez','Me seco y salgo'],
-['En la ducha, ya te has enjabonado y aclarado.','No has quedado limpio. Enjabónate otra vez.','Me enjabono otra vez','Cierro el grifo'],
-['Vas a ponerte la sudadera de ayer, que no tiene manchas.','Esa sudadera está sucia. Coge otra.','Cojo otra','Me pongo esa']
+['Has mirado el papel una vez.','Míralo otra vez, más despacio, por si acaso.','Lo miro otra vez','Lo suelto en el váter'],
+['El último papel ha salido limpio.','¿Y si no estás limpio? Coge otro papel.','Cojo otro papel','Me levanto'],
+['Te has lavado las manos y has echado la ropa al cesto.','Has tocado la ropa. Lávate las manos otra vez.','Me las lavo otra vez','Salgo del baño'],
+['En la ducha, tienes jabón en los ojos.','No te lo quites hasta acabar este paso.','Aguanto hasta acabar','Me aclaro los ojos'],
+['Te quitas la sudadera. La has llevado un solo día y no tiene manchas.','Ya la has usado. Échala a lavar.','La echo a lavar','La dejo en el armario']
 ];
 const SH=SIM.map(r=>r[1]);
 // Cómo se juega: una pantalla antes de cada juego
@@ -1154,7 +1229,7 @@ function patCards(pid){const g=G();const p=PT[pid];
 const take=(t,n)=>{let idx=p[t].map((_,i)=>i).filter(i=>!g.seen[pid+':'+t+':'+i]);if(idx.length<n){p[t].forEach((_,i)=>delete g.seen[pid+':'+t+':'+i]);idx=p[t].map((_,i)=>i)}return shuffle(idx).slice(0,n).map(i=>({k:t,pid,i}))};
 return [...take('c',2),...take('q',1)]}
 const mkRd=(cards,extra)=>({cards,k:0,a:[],ord:cards.map(c=>c.k==='q'?shuffle(['o','d','s']):null),...(extra||{})});
-const scene=t=>{const k=/papel|tira|pasada/.test(t)?'papel':/ducha|jab[oó]n|grifo|agua/.test(t)?'ducha':/sudadera|ropa|muda|cesto|merienda/.test(t)?'ropa':/manos/.test(t)?'acabar':/sentado|v[aá]ter|aprieta|aire/.test(t)?'sentado':'dudas';return `<span class="scn" aria-hidden="true">${IC[k]}</span>`};
+const scene=t=>{const k=/papel|tira|pasada/.test(t)?'papel':/manos/.test(t)?'acabar':/ducha|jab[oó]n|grifo|agua/.test(t)?'ducha':/sudadera|ropa|muda|cesto|merienda/.test(t)?'ropa':/sentado|v[aá]ter|aprieta|aire/.test(t)?'sentado':'dudas';return `<span class="scn" aria-hidden="true">${IC[k]}</span>`};
 const newSim=()=>({t:0,s:3,ps:3,f:0,c:0,e:0,r:'',ph:'ask'});
 const inEt=()=>!!(S.et&&!S.et.review&&['etLearn','pause','round','sim','story','etAct'].includes(S.screen));
 const trio=()=>`<div class="trio" aria-label="Cada etapa tiene tres partes"><span><b>1</b>Entiende</span><span><b>2</b>Reconoce</span><span><b>3</b>Practica</span></div>`;
@@ -1180,10 +1255,29 @@ const toc=`<div class="tocbox" data-size="${sz}"><span class="toc" style="--k:${
 const gesto=s?gestoCard():`<section class="hero" aria-label="Elige tu gesto"><p class="lab">Empieza aquí</p><p class="plan">Elige tu gesto</p><p class="what">Un cambio pequeño y concreto. Lo haces las próximas cinco veces que te toque.</p>${btn('moments','Elegir mi gesto','onyou')}</section>`;
 const extra=S.newPhr?newPhr(S.newPhr[0],S.newPhr[1]):'';
 const marks=Math.max((store.log||[]).filter(x=>x.e==='mark').length,Object.values(store.reps||{}).reduce((a,b)=>a+b,0));const w=store.wins||0;
-const evo=s||marks?`<div class="evorow">${rcard('evoGo',EVI,'Mi evolución',`${marks} ${marks===1?'vez hecha':'veces hechas'}${w?' · '+w+(w===1?' gesto conseguido':' gestos conseguidos'):''}`)}</div>`:'';
+const sg=store.sig||0;
+const evo=s||marks||sg?`<div class="evorow">${rcard('evoGo',EVI,'Mi evolución',`${marks} ${marks===1?'vez hecha':'veces hechas'}${w?' · '+w+(w===1?' gesto conseguido':' gestos conseguidos'):''}`)}</div>`:'';
+const DUI='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 5h22a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H17l-7 6v-6H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="none" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M14 12.500a4 4 0 1 1 5.600 3.700c-1.100.500-1.600 1.200-1.600 2.300" fill="none" stroke="var(--spray)" stroke-width="3" stroke-linecap="round"/></svg>';
+const duda=`<div class="evorow">${rcard('dudaGo',DUI,'Me ha saltado una duda','Tres toques para seguir sin comprobar')}</div>`;
 const inst=HOSTED&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?`<p class="demo inst"><b>Ponla en la pantalla de inicio.</b> Toca el botón de compartir de Safari y elige «Añadir a pantalla de inicio». Así se abre como una app y no se pierde lo guardado.</p>`:'';
-return `<h1 class="vh">Inicio</h1>${inst}${toc}${gesto}${evo}${extra}${retoBox()}
+return `<h1 class="vh">Inicio</h1>${inst}${toc}${gesto}${duda}${evo}${extra}${retoBox()}
 <h2>Cómo funciona ${esc(who)}<small>Cuatro ideas cortas, por si quieres entenderlo.${s?'':' No hacen falta para empezar.'}</small></h2><div class="ideas">${ID4.map(d=>`<button class="idea${isDone(d.id)?' seen':''}" data-a="idea" data-x="${d.id}">${IDI[d.id]||''}<span>${d.t}</span>${isDone(d.id)?`<i class="idn" role="img" aria-label="Vista">${I.check}</i>`:''}</button>`).join('')}</div>`;
+},
+duda(){
+const k=S.dk||0;const sg=store.sig||0;
+if(k===0)return `<p class="eyebrow">Parte 1 de 3</p><h1>Noto la duda</h1>${alarm('¿Y si…?')}
+<p class="lp">${fmt('Ha saltado una duda. *No la contestes ni compruebes nada.* Solo dilo por dentro: [«hay una duda»].')}</p>
+${dock(btn('dudaNext','La noto'))}`;
+if(k===1)return `<p class="eyebrow">Parte 2 de 3</p><h1>Es un pensamiento</h1><div class="tocbox" data-size="3"><span class="toc" style="--k:3">${MEG(2,'n')}</span><p class="bub"><small>Sigue sonando</small>«¿Y si…?»</p></div><p class="key">«Es una duda, no una prueba.»</p>
+<p class="lp">${fmt('Que suene fuerte no la hace verdad. *Puede que sí, puede que no.* Ahora no hace falta saberlo.')}</p>
+${dock(btn('dudaNext','Vale'))}`;
+if(k===2)return `<p class="eyebrow">Parte 3 de 3</p><h1>Elijo seguir</h1><div class="tocbox" data-size="1"><span class="toc" style="--k:1">${MEG(1,'n')}</span><p class="bub"><small>Ya suena menos</small>«¿y si…?»</p></div>
+<p class="lp">${fmt('La duda puede quedarse ahí. Tú haces [lo siguiente que tocaba], sin comprobar.')}</p>
+${dock(btn('sigo','Sigo con lo mío'))}`;
+return `<div class="quiet"><i class="orb" aria-hidden="true"></i><span class="toc" style="--k:1">${MEG(0,'n')}</span><h1 class="q-h">Has seguido sin comprobar</h1><p class="q-phr sm">${sg===1?'Es la primera vez que lo marcas.':'Ya van '+sg+' veces.'}</p></div>
+<p class="lp">${fmt('Ahora cierra Paso y sigue con lo que estabas haciendo. Si la duda vuelve, es normal: *no hace falta repetir esto*.')}</p>
+${WATCH?'<p class="small">Esta marca también la ve tu padre.</p>':''}
+${dock(btn('home','Volver a Inicio','ghost'))}`;
 },
 idea(){
 const d=IDM[S.idea];
@@ -1300,10 +1394,10 @@ const tot=Math.max(marks,old);const w=store.wins||0;
 const fd=d=>{const p=String(d).split('-');const t=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(t)?'':t.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')};
 const dots=n=>`<span class="edots" role="img" aria-label="${n} de ${GOAL}">${Array.from({length:GOAL},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</span>`;
 return `<h1>Mi evolución</h1>
-<div class="esum"><div><b>${tot}</b><span>${tot===1?'vez hecha':'veces hechas'}</span></div><div><b>${w}</b><span>${w===1?'gesto conseguido':'gestos conseguidos'}</span></div></div>
+<div class="esum"><div><b>${tot}</b><span>${tot===1?'vez hecha':'veces hechas'}</span></div><div><b>${w}</b><span>${w===1?'gesto conseguido':'gestos conseguidos'}</span></div>${store.sig?`<div class="wide"><b>${store.sig}</b><span>${store.sig===1?'duda que dejaste sin comprobar':'dudas que dejaste sin comprobar'}</span></div>`:''}</div>
 ${eps.length?`<h2>Gesto a gesto</h2><ol class="elist">${eps.slice().reverse().map(e=>`<li><span class="scn" aria-hidden="true">${IC[P[e.p].m[0]]||IC.nose}</span><div><b>${esc(P[e.p].t)}</b><small>${e.win?'Conseguido el '+fd(e.win):'Desde el '+fd(e.from)+(e.n?' · '+e.n+' de '+GOAL:'')}</small>${dots(e.n)}</div></li>`).join('')}</ol>`
 :`<p class="lp">${tot?'El detalle gesto a gesto empieza a apuntarse desde ahora.':'Aquí se irá apuntando cada vez que marques «Lo hice».'}</p>`}
-${WATCH?`<div class="note ewatch"><b>Esto es lo que ve tu padre.</b> El gesto, las veces y el día. No ve lo que abres, a qué juegas ni el mote.</div>`:'<p class="small">Se guarda solo en este aparato.</p>'}
+${WATCH?`<div class="note ewatch"><b>Esto es lo que ve tu padre.</b> El gesto, las veces, el día y cada «Sigo con lo mío». No ve lo que abres, a qué juegas ni el mote.</div>`:'<p class="small">Se guarda solo en este aparato.</p>'}
 ${dock(btn('home','Volver a Inicio','ghost'))}`;
 },
 moment(){
@@ -1317,7 +1411,7 @@ return `<span class="scn" aria-hidden="true">${IC[S.mom]}</span><p class="eyebro
 ${body?`<p class="center">${link('motive','Me duele o estoy malo','cuerpo')}</p>`:''}`;
 },
 cuerpo(){
-return `<h1>Eso es del cuerpo</h1><p class="lp">${fmt('Si te duele, sangras o estás malo de la tripa, es un *aviso real*. Hoy no toca practicar: atiéndete con calma.')}</p>
+return `<h1>Eso es del cuerpo</h1><p class="lp">${fmt('Si te duele o estás malo de la tripa, es un *aviso real*. Hoy no toca practicar: atiéndete con calma.')}</p>
 <p class="small">Si se repite o dura varios días, cuéntaselo a tu familia o al médico.</p>
 <p class="lp">${fmt('{«Todavía no he terminado»} o {«por si queda algo»} no entran aquí. Eso es '+mote()+'.')}</p>
 ${dock(btn('alarm','Es más bien eso','ghost')+link('home','Volver al inicio'))}`;
@@ -1423,7 +1517,7 @@ const snackEl=document.getElementById('snack');
 const ROOT=['home','repasar'];
 const XS=['round','rend','sim','recall','dend'];
 const PART={etLearn:0,pause:0,round:1,sim:1,story:1,etAct:2};
-const PROG={moment:()=>[1,3],motive:()=>[2,3],explain:()=>[3,3],propose:()=>[3,3],story:()=>[S.rules?0:(S.st||0)+1,4],round:()=>[S.rd.intro?0:S.rd.k+(S.rd.a[S.rd.k]!==undefined?1:0),S.rd.cards.length],rend:()=>[1,1],sim:()=>[S.sim.t,6]};
+const PROG={moment:()=>[1,3],motive:()=>[2,3],explain:()=>[3,3],propose:()=>[3,3],story:()=>[S.rules?0:(S.st||0)+1,4],round:()=>[S.rd.intro?0:S.rd.k+(S.rd.a[S.rd.k]!==undefined?1:0),S.rd.cards.length],rend:()=>[1,1],sim:()=>[S.sim.t,6],duda:()=>[Math.min(3,(S.dk||0)+1),3]};
 let lastW=0,snackT=0,undoData=null;
 function hideSnack(){clearTimeout(snackT);snackEl.innerHTML='';undoData=null}
 function snack(text,undo){clearTimeout(snackT);undoData=undo||null;snackEl.innerHTML=`<div class="snack"><span>${esc(text)}</span>${undo?'<button data-a="undo">Deshacer</button>':'<span>&nbsp;</span>'}</div>`;snackT=setTimeout(hideSnack,undo?7000:2600)}
@@ -1474,6 +1568,9 @@ back(){const p=S.stack.pop();if(p){restore(p,S.stack);render('b')}else home()},
 exit(){if(leave())render('b');else home()},
 tabPaso(){if(S.screen!=='home')home()},
 evoGo(){go('evo')},
+dudaGo(){go('duda',{dk:0})},
+dudaNext(){S.dk=(S.dk||0)+1;render('f')},
+sigo(){logSig();save();flush();buzz([12,60,12]);S.dk=3;render('f')},
 introGo(){go('intro',{in:0})},
 introNext(){const i=S.in||0;if(i<INTRO.length-1){S.in=i+1;render('f')}else A.introEnd()},
 introBack(){if(S.in>0){S.in--;render('b')}},
