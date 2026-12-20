@@ -1,0 +1,41 @@
+'use strict'
+// La copia sin conexión contiene únicamente el acceso público y el paquete cifrado.
+const root=self.registration.scope
+const hashed={"index.html":"SukYXmNQA5+sD5nPmfwRjNdCsN2PASZSB3MRPhpEN14=","manifest.webmanifest":"oxu6dfW/BfGIFOGbQ0lyWBghuEGxRgCP5KBMcT1RXt4=","icons/icon-180.png":"UDHy2x2RLUnwu7Oqr/YRUsIf1d+pvYWPTlJR/K/7xkw=","icons/icon-192.png":"LqwJQnUrwZxwC0pmcNetaWZZyKUyuRGOq20QWw5hRv4=","icons/icon-512.png":"LiGEta3CVcJWVL2Nzk+CJLSut13hdxPdvcf3QhJtk/Q=","fonts/dm.woff2":"n+pgipR+ZwIMM8rZpv49YMVBGd+4z/h3aKgRehXtdUM=","fonts/space.woff2":"BkCJBHb8EZirTeVx+2WN5EPE2FtmRm7AlTSoc3qxzp0=","licenses.txt":"KC3UAhXPW6kZiXRl5j2KiSvB3vdF5lv7s1joF6c9RwI=","paso-6492bf4d2d933ebc.bin":"ZJK/TS2TPrzMX0R58+OxpBbW+oCDp5AcIUxVxtvxZy4="}
+const store='paso-movil-90f8515f3d3f37cb'
+const urls=new Map(Object.keys(hashed).map(f=>[new URL(f,root).href,f]))
+async function install(){
+  const target=await caches.open(store)
+  await Promise.all([...urls].map(async ([url,path])=>{
+    const response=await fetch(url,{cache:'reload',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})
+    if(!response.ok) throw Error('Falta un archivo')
+    const content=await response.clone().arrayBuffer()
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',content))
+    if(btoa(String.fromCharCode(...digest))!==hashed[path]) throw Error('Falta una actualización')
+    await target.put(url,response)
+  }))
+  return self.skipWaiting()
+}
+self.addEventListener('install',event=>event.waitUntil(install()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for (const k of await caches.keys()) if (k.startsWith('paso-movil-') && k!==store) await caches.delete(k)
+  await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+  const r=event.request
+  if (r.method!=='GET'||!r.url.startsWith(root)) return
+  const path=new URL(r.url)
+  path.search=''
+  path.hash=''
+  const url=path.href===root ? new URL('index.html',root).href : path.href
+  if(!urls.has(url))return
+  event.respondWith((async()=>{
+    try {
+      const current=await caches.open(store)
+      const cached=await current.match(url)
+      if(cached) return cached
+    }catch{}
+    return fetch(r)
+  })())
+})
+
