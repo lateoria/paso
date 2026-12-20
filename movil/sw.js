@@ -1,8 +1,8 @@
 'use strict'
 // La copia sin conexión contiene únicamente el acceso público y el paquete cifrado.
 const root=self.registration.scope
-const hashed={"index.html":"YHQCX6i8pXRZGvaw9QC8CvcvNqzaOBIUvZq4i/k/VsA=","abrir.html":"YHQCX6i8pXRZGvaw9QC8CvcvNqzaOBIUvZq4i/k/VsA=","manifest.webmanifest":"oxu6dfW/BfGIFOGbQ0lyWBghuEGxRgCP5KBMcT1RXt4=","icons/icon-180.png":"UDHy2x2RLUnwu7Oqr/YRUsIf1d+pvYWPTlJR/K/7xkw=","icons/icon-192.png":"LqwJQnUrwZxwC0pmcNetaWZZyKUyuRGOq20QWw5hRv4=","icons/icon-512.png":"LiGEta3CVcJWVL2Nzk+CJLSut13hdxPdvcf3QhJtk/Q=","fonts/dm.woff2":"n+pgipR+ZwIMM8rZpv49YMVBGd+4z/h3aKgRehXtdUM=","fonts/space.woff2":"BkCJBHb8EZirTeVx+2WN5EPE2FtmRm7AlTSoc3qxzp0=","licenses.txt":"KC3UAhXPW6kZiXRl5j2KiSvB3vdF5lv7s1joF6c9RwI=","paso-41651ad2819b8f53.bin":"QWUa0oGbj1P4SYaBhvZ4WeEd8mF4c0knvYDQ5a1sUi8="}
-const store='paso-movil-9ecc7afb55ec2fe1'
+const hashed={"index.html":"cOOvNgM/ecPNa8ZxiLdolAXcPMmIeJSOkAO2NwoLxJA=","abrir.html":"cOOvNgM/ecPNa8ZxiLdolAXcPMmIeJSOkAO2NwoLxJA=","manifest.webmanifest":"oxu6dfW/BfGIFOGbQ0lyWBghuEGxRgCP5KBMcT1RXt4=","icons/icon-180.png":"UDHy2x2RLUnwu7Oqr/YRUsIf1d+pvYWPTlJR/K/7xkw=","icons/icon-192.png":"LqwJQnUrwZxwC0pmcNetaWZZyKUyuRGOq20QWw5hRv4=","icons/icon-512.png":"LiGEta3CVcJWVL2Nzk+CJLSut13hdxPdvcf3QhJtk/Q=","fonts/dm.woff2":"n+pgipR+ZwIMM8rZpv49YMVBGd+4z/h3aKgRehXtdUM=","fonts/space.woff2":"BkCJBHb8EZirTeVx+2WN5EPE2FtmRm7AlTSoc3qxzp0=","licenses.txt":"KC3UAhXPW6kZiXRl5j2KiSvB3vdF5lv7s1joF6c9RwI=","paso-3c16cfaa555d263f.bin":"PBbPqlVdJj8CP0/qDcTApPF1UpSe5X2eGLiT7XBi6Sg="}
+const store='paso-movil-fafa3082ebed1647'
 const urls=new Map(Object.keys(hashed).map(f=>[new URL(f,root).href,f]))
 async function install(){
   const target=await caches.open(store)
