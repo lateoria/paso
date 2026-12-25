@@ -1,10 +1,10 @@
 'use strict'
 // La copia sin conexión contiene únicamente el acceso público y el paquete cifrado.
 const root=self.registration.scope
-const hashed={"index.html":"K4w+xABuKZzh4IwkJQAuHvVU5Ad2GNsAt1swqWQG02k=","abrir.html":"K4w+xABuKZzh4IwkJQAuHvVU5Ad2GNsAt1swqWQG02k=","manifest.webmanifest":"oxu6dfW/BfGIFOGbQ0lyWBghuEGxRgCP5KBMcT1RXt4=","icons/icon-180.png":"UDHy2x2RLUnwu7Oqr/YRUsIf1d+pvYWPTlJR/K/7xkw=","icons/icon-192.png":"LqwJQnUrwZxwC0pmcNetaWZZyKUyuRGOq20QWw5hRv4=","icons/icon-512.png":"LiGEta3CVcJWVL2Nzk+CJLSut13hdxPdvcf3QhJtk/Q=","fonts/dm.woff2":"n+pgipR+ZwIMM8rZpv49YMVBGd+4z/h3aKgRehXtdUM=","fonts/space.woff2":"BkCJBHb8EZirTeVx+2WN5EPE2FtmRm7AlTSoc3qxzp0=","licenses.txt":"KC3UAhXPW6kZiXRl5j2KiSvB3vdF5lv7s1joF6c9RwI=","paso-a3d0be67b5b1cb11.bin":"o9C+Z7WxyxG+xVSdO7VaQWBXpOTilD5cG7wdE/cMYQI="}
-const store='paso-movil-50243c0671bd8f04'
+const hashed={"index.html":"abk0yfKkYGSYHwhs9mra7aabKamhqVUcKqteQBaHHbw=","abrir.html":"abk0yfKkYGSYHwhs9mra7aabKamhqVUcKqteQBaHHbw=","manifest.webmanifest":"oxu6dfW/BfGIFOGbQ0lyWBghuEGxRgCP5KBMcT1RXt4=","icons/icon-180.png":"UDHy2x2RLUnwu7Oqr/YRUsIf1d+pvYWPTlJR/K/7xkw=","icons/icon-192.png":"LqwJQnUrwZxwC0pmcNetaWZZyKUyuRGOq20QWw5hRv4=","icons/icon-512.png":"LiGEta3CVcJWVL2Nzk+CJLSut13hdxPdvcf3QhJtk/Q=","fonts/dm.woff2":"n+pgipR+ZwIMM8rZpv49YMVBGd+4z/h3aKgRehXtdUM=","fonts/space.woff2":"BkCJBHb8EZirTeVx+2WN5EPE2FtmRm7AlTSoc3qxzp0=","licenses.txt":"MeTJuKBs7L4Z0cSxmrLmUbB4AryowYXbCA6MAokLy7Y=","paso-02a7ebc968c4e55b.bin":"AqfryWjE5VvBExq2dDDS0I3eyVQsJ6BjgkLpip5OjP4="}
+const store='paso-movil-54776180da68b002'
 const urls=new Map(Object.keys(hashed).map(f=>[new URL(f,root).href,f]))
-const edition={store,version:'16.2',file:Object.keys(hashed).find(name=>name.endsWith('.bin'))}
+const edition={store,version:'16.3',file:Object.keys(hashed).find(name=>name.endsWith('.bin'))}
 self.addEventListener('message',e=>{
   if (e.data==='paso:edition' && e.source?.url?.startsWith(root)) e.ports[0]?.postMessage(edition)
 })
